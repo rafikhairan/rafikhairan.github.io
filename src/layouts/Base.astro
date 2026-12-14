@@ -48,6 +48,8 @@ const pageTitle = title ? `${title} | ${site.name}` : `${site.name}, ${site.role
     </script>
   </head>
   <body class="flex min-h-svh flex-col">
+    {/* Di HP navbar selebar layar; tirai ini memudarkan isi yang lewat di belakangnya. */}
+    <div class="nav-veil pointer-events-none fixed inset-x-0 top-0 z-30 h-24 bg-linear-to-b from-background from-60% to-transparent lg:hidden" aria-hidden="true"></div>
     <div
       class="pointer-events-none sticky top-4 z-40 mt-4 flex justify-center px-2 [--nav-font:13px] [--nav-x:6px] sm:[--nav-font:15px] sm:[--nav-x:18px]"
     >

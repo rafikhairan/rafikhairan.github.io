@@ -16,6 +16,7 @@ interface Road {
   d: string;
   width: number;
   height: number;
+  scale: number; // di HP jalannya setengah tebal supaya kartunya lebih lebar
   stops: { x: number; y: number }[];
 }
 
@@ -24,7 +25,7 @@ function Points({ html }: { html: string }) {
   const points = html.match(/<li>[\s\S]*?<\/li>/g) ?? [];
   const shown = points.length > 4 ? 3 : points.length;
   const list = (items: string[]) => (
-    <div className="prose-md !text-base text-muted-foreground" dangerouslySetInnerHTML={{ __html: `<ul>${items.join('')}</ul>` }} />
+    <div className="prose-md !text-base text-muted-foreground max-md:!leading-normal max-md:[&_li+li]:mt-2 max-md:[&_ul]:!pl-4.5" dangerouslySetInnerHTML={{ __html: `<ul>${items.join('')}</ul>` }} />
   );
   return (
     <div className="mt-4">
@@ -58,11 +59,11 @@ export default function Roadmap({ jobs }: { jobs: Job[] }) {
     const measure = () => {
       const { width, height, top } = box.getBoundingClientRect();
       const wide = matchMedia('(min-width: 48rem)').matches; // sama dengan md: di Tailwind
-      const center = wide ? width / 2 : 22;
-      const sway = wide ? 46 : 10;
+      const center = wide ? width / 2 : 11;
+      const sway = wide ? 46 : 3;
       const stops = [...box.querySelectorAll(':scope > ol > li')].map((li, i) => {
         const r = li.getBoundingClientRect();
-        return { x: center + (i % 2 ? sway : -sway), y: r.top - top + (wide ? r.height / 2 : 30) };
+        return { x: center + (i % 2 ? sway : -sway), y: r.top - top + (wide ? r.height / 2 : 36) };
       });
       const points = [{ x: center, y: 0 }, ...stops, { x: center, y: height }];
       const d = points.reduce((path, p, i) => {
@@ -71,7 +72,7 @@ export default function Roadmap({ jobs }: { jobs: Job[] }) {
         const mid = (prev.y + p.y) / 2;
         return `${path} C ${prev.x} ${mid}, ${p.x} ${mid}, ${p.x} ${p.y}`;
       }, '');
-      setRoad({ d, width, height, stops });
+      setRoad({ d, width, height, stops, scale: wide ? 1 : 0.5 });
     };
     const observer = new ResizeObserver(measure);
     observer.observe(box);
@@ -102,28 +103,28 @@ export default function Roadmap({ jobs }: { jobs: Job[] }) {
               ))}
             </linearGradient>
           </defs>
-          <path d={road.d} className="stroke-border" strokeWidth={30} strokeLinecap="round" />
-          <path ref={pathRef} d={road.d} className="stroke-card" strokeWidth={27} strokeLinecap="round" />
-          <path ref={fillRef} d={road.d} stroke="url(#road)" strokeWidth={27} strokeLinecap="round" strokeDasharray="0 9999" />
-          <path d={road.d} className="stroke-foreground/45" strokeWidth={2} strokeDasharray="12 14" />
+          <path d={road.d} className="stroke-border" strokeWidth={27 * road.scale + 3} strokeLinecap="round" />
+          <path ref={pathRef} d={road.d} className="stroke-card" strokeWidth={27 * road.scale} strokeLinecap="round" />
+          <path ref={fillRef} d={road.d} stroke="url(#road)" strokeWidth={27 * road.scale} strokeLinecap="round" strokeDasharray="0 9999" />
+          <path d={road.d} className="stroke-foreground/45" strokeWidth={2 * road.scale} strokeDasharray={road.scale < 1 ? '7 8' : '12 14'} />
           {road.stops.map((s, i) => (
-            <circle key={i} cx={s.x} cy={s.y} r={9} className="fill-background stroke-foreground" strokeWidth={4} />
+            <circle key={i} cx={s.x} cy={s.y} r={8 * road.scale + 1} className="fill-background stroke-foreground" strokeWidth={3 * road.scale + 1} />
           ))}
           <g ref={markerRef}>
-            <circle r={22} fill={neon[2]} opacity={0.3} />
-            <circle r={12} fill={neon[2]} />
-            <circle r={5} fill="#fff" />
+            <circle r={22 * road.scale} fill={neon[2]} opacity={0.3} />
+            <circle r={12 * road.scale} fill={neon[2]} />
+            <circle r={5 * road.scale} fill="#fff" />
           </g>
         </svg>
       )}
-      <ol className="relative space-y-10 md:space-y-0">
+      <ol className="relative space-y-6 md:space-y-0">
         {jobs.map((job, i) => (
-          <li key={job.company} className={`pl-14 md:w-[calc(50%-5.5rem)] md:pl-0 ${i % 2 ? 'md:ml-auto' : ''} ${i ? 'md:-mt-36' : ''}`}>
+          <li key={job.company} className={`pl-9 md:w-[calc(50%-5.5rem)] md:pl-0 ${i % 2 ? 'md:ml-auto' : ''} ${i ? 'md:-mt-36' : ''}`}>
             <div className="reveal">
-              <NeonCard color={neon[i % neon.length]} className="!rounded-2xl !p-6">
+              <NeonCard color={neon[i % neon.length]} className="!rounded-2xl !p-5 md:!p-6">
                 <p className="inline-block rounded-full border px-3 py-1 text-sm font-medium">{job.period}</p>
-                <h3 className="mt-4 text-2xl">{job.company}</h3>
-                <p className="mt-1.5 text-lg font-medium">{job.role}</p>
+                <h3 className="mt-4 text-xl md:text-2xl">{job.company}</h3>
+                <p className="mt-1.5 font-medium md:text-lg">{job.role}</p>
                 <Points html={job.html} />
               </NeonCard>
             </div>

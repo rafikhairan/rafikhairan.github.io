@@ -32,10 +32,10 @@ const jobs = (await getCollection('experience'))
 
 <Base>
   {/* Margin negatif: hero naik ke belakang navbar yang melayang. */}
-  <header class="relative -mt-15 overflow-hidden">
+  <header class="relative -mt-15 overflow-hidden max-lg:flex max-lg:flex-col">
     <div class="grid-lines absolute inset-0" aria-hidden="true"></div>
     <div class="absolute inset-0" aria-hidden="true"><HeroRays client:idle /></div>
-    <div class="wrap pointer-events-none relative z-10 flex flex-col justify-center pt-32 pb-10 lg:min-h-[max(42rem,calc(100svh-9rem))] lg:pb-10">
+    <div class="wrap pointer-events-none relative z-10 flex flex-col justify-center pb-10 lg:pt-32 lg:min-h-[max(42rem,calc(100svh-9rem))] lg:pb-10">
       <div class="pointer-events-auto lg:w-[52%]">
         <h1 class="enter text-[clamp(3.25rem,6.6vw,6rem)] leading-[1.02] tracking-[-0.03em]">
           <GradientText client:load scale={2} colors={['var(--brand-from)', 'var(--brand-to)']}>{site.name}</GradientText>
@@ -61,16 +61,17 @@ const jobs = (await getCollection('experience'))
             }
           </ul>
         </div>
-        <p class="enter mt-4 max-w-[46ch] text-lg leading-relaxed text-muted-foreground [--wait:180ms]">{site.intro}</p>
-        <div class="enter mt-8 flex flex-wrap gap-3 [--wait:270ms]">
+        <p class="enter mt-4 max-w-[46ch] leading-relaxed text-muted-foreground sm:text-lg [--wait:180ms]">{site.intro}</p>
+        <div class="enter mt-8 flex flex-wrap gap-3 max-sm:flex-col [--wait:270ms]">
           <DownloadButton client:load href={href(site.cv)} filename={`CV ${site.name}.pdf`} label="Download CV" />
           <DownloadButton client:load href={href(site.portfolio)} filename={`Portfolio ${site.name}.pdf`} label="Download portfolio" />
         </div>
       </div>
     </div>
-    {/* Di layar besar area lanyard melebar sampai tepi kanan supaya ayunannya tidak terpotong. */}
+    {/* Di layar besar area lanyard melebar sampai tepi kanan supaya ayunannya tidak terpotong.
+        Di bawah lg pindah ke atas teks dan tidak bisa diseret, supaya jari tetap bisa menggulir halaman. */}
     <div
-      class="h-[34rem] max-lg:[mask-image:linear-gradient(transparent,#000_18%)] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[54%] lg:[mask-image:linear-gradient(to_right,transparent,#000_14%)]"
+      class="h-[28rem] max-lg:pointer-events-none max-lg:order-first max-lg:-mb-10 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[54%] lg:[mask-image:linear-gradient(to_right,transparent,#000_14%)]"
       aria-hidden="true"
     >
       <IdLanyard

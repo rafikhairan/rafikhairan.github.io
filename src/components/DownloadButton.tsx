@@ -15,7 +15,7 @@ export default function DownloadButton({ href, filename, label }: { href: string
       backgroundColor="var(--card)"
       textColor="var(--foreground)"
       borderColor="var(--border)"
-      className="!inline-flex h-12 items-center gap-2.5 !px-6 !py-0 text-base font-medium"
+      className="!inline-flex h-12 items-center justify-center gap-2.5 !px-6 !py-0 text-base font-medium"
     >
       {label}
       <Download className="size-4.5" aria-hidden="true" />

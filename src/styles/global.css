@@ -129,6 +129,15 @@
         animation-timeline: view();
         animation-range: entry 0% entry min(100%, 16rem);
       }
+      /* Belum tampil di puncak halaman supaya cahaya dan tali lanyard di hero tetap terlihat. */
+      .nav-veil {
+        animation-name: veil;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll();
+        animation-range: 4rem 12rem;
+      }
     }
   }
   /* Garis kisi tipis di hero, memudar ke tepi */
@@ -161,6 +170,11 @@
     opacity: 0;
     filter: blur(10px);
     transform: translateY(14px);
+  }
+}
+@keyframes veil {
+  from {
+    opacity: 0;
   }
 }
 @keyframes reveal {
