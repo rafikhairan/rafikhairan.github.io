@@ -1,8 +1,8 @@
 ---
 import '@/styles/global.css';
-import { MessagesSquare } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, MessagesSquare } from 'lucide-react';
 import Navbar from '@/components/Navbar';
-import SectionTitle from '@/components/SectionTitle.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
 import { href } from '@/lib/url';
 import { site } from '@/site';
 
@@ -55,32 +55,46 @@ const pageTitle = title ? `${title} | ${site.name}` : `${site.name}, ${site.role
     </div>
     <slot />
     <footer id="kontak" class="relative isolate mt-auto overflow-hidden">
-      {/* Penutup yang senada dengan hero: kisi tipis dan cahaya dari bawah. */}
-      <div class="grid-lines absolute inset-0 -z-10" aria-hidden="true"></div>
+      {/* Kisi yang sama dengan hero, tapi pudarnya dibalik supaya tepi atasnya tidak terlihat. */}
       <div
-        class="absolute inset-x-0 -bottom-40 -z-10 h-72 bg-linear-to-r from-transparent via-(--brand-to) to-(--brand-from) opacity-25 blur-3xl"
+        class="grid-lines absolute inset-0 -z-10 mask-[radial-gradient(ellipse_90%_75%_at_50%_75%,#000_30%,transparent_95%)]"
         aria-hidden="true"
       >
       </div>
-      <div class="wrap grid gap-10 py-16 sm:py-24 md:grid-cols-[1fr_auto] md:items-end">
-        <div>
-          <SectionTitle title="Mari ngobrol" icon={MessagesSquare} />
-          <a
-            href={`mailto:${site.email}`}
-            class="mt-5 inline-block text-xl break-all underline decoration-2 underline-offset-4 sm:text-2xl"
-          >
-            {site.email}
-          </a>
+      <div class="wrap pt-16 pb-8 sm:pt-24">
+        <SectionHeader
+          title="Mari ngobrol"
+          icon={MessagesSquare}
+          description="Ada project, lowongan, atau sekadar pertanyaan? Kirim email saja."
+        />
+        <a
+          href={`mailto:${site.email}`}
+          class="group inline-flex max-w-full items-center gap-3 sm:gap-5"
+        >
+          <span class="text-[clamp(1.2rem,5.2vw,3.75rem)] leading-tight font-semibold tracking-[-0.03em]">{site.email}</span>
+          <ArrowUpRight
+            className="size-[clamp(1.5rem,5vw,3.5rem)] shrink-0 text-(--brand-to) transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+        </a>
+        <div class="mt-16 flex flex-wrap sm:mt-24 items-center justify-between gap-x-8 gap-y-4 text-muted-foreground">
+          <p>© {new Date().getFullYear()} {site.name}</p>
+          <ul class="flex flex-wrap items-center gap-x-6 gap-y-2">
+            {
+              site.links.map((l) => (
+                <li>
+                  <a href={l.url} target="_blank" rel="noopener" class="inline-block py-2 transition-colors hover:text-foreground">{l.label}</a>
+                </li>
+              ))
+            }
+            <li>
+              <a href="#" class="inline-flex items-center gap-1.5 py-2 transition-colors hover:text-foreground">
+                Ke atas <ArrowUp className="size-4" aria-hidden="true" />
+              </a>
+            </li>
+          </ul>
         </div>
-        <ul class="flex flex-wrap gap-x-6 gap-y-2 text-lg">
-          {
-            site.links.map((l) => (
-              <li>
-                <a href={l.url} class="underline-offset-4 hover:underline">{l.label}</a>
-              </li>
-            ))
-          }
-        </ul>
       </div>
     </footer>
   </body>
