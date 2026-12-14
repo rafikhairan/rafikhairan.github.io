@@ -1,7 +1,7 @@
 import { icons } from '@/lib/tech';
 
 // Logo yang aslinya hampir hitam mengikuti warna teks supaya terlihat di mode gelap.
-const tooDark = new Set(['Three.js', 'Elasticsearch']);
+const tooDark = new Set(['Three.js', 'Next.js', 'Elasticsearch']);
 
 /** Ikon dekoratif; nama teknologinya selalu ditulis di sebelahnya. Teknologi tanpa ikon tidak menampilkan apa-apa. */
 export default function TechIcon({ name, className }: { name: string; className?: string }) {

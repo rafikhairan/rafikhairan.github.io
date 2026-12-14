@@ -1,7 +1,7 @@
 ---
 title: Inya Prawara
 summary: "Sistem informasi layanan data di Kantor Wilayah Kementerian Hukum Jawa Barat."
-order: 5
+order: 4
 featured: true
 cover: ./cover.png
 coverAlt: Halaman utama Inya Prawara dengan ilustrasi grafik data

@@ -2,7 +2,7 @@
 title: Aeternal Bali Wedding
 summary: "Website layanan perencanaan pernikahan di Bali: venue, dekorasi, dan koordinasi acara."
 order: 6
-featured: true
+featured: false
 cover: ./cover.png
 coverAlt: Halaman utama Aeternal Bali Wedding dengan foto upacara di tepi pantai
 tech: [Laravel, PHP, Bootstrap, MySQL]

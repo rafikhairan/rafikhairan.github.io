@@ -96,8 +96,14 @@ const jobs = (await getCollection('experience'))
         description="Dari sistem internal perusahaan sampai website publik. Klik salah satunya untuk melihat detail."
       />
       <ProjectScroll projects={projects.filter((p) => p.data.featured)} />
-      <h3 class="mt-14 text-2xl">Project lainnya</h3>
-      <ProjectList projects={projects.filter((p) => !p.data.featured)} />
+      {
+        projects.some((p) => !p.data.featured) && (
+          <>
+            <h3 class="mt-14 text-2xl">Project lainnya</h3>
+            <ProjectList projects={projects.filter((p) => !p.data.featured)} />
+          </>
+        )
+      }
     </section>
 
     <section id="pengalaman" class="wrap py-12 sm:py-16">

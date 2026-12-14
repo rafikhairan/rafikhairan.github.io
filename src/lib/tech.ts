@@ -1,12 +1,13 @@
 import {
-  siArcgis, siBootstrap, siCss, siDocker, siElasticsearch, siGit, siGo, siGsap, siHtml5, siJavascript, siLaravel,
-  siLeaflet, siMysql, siNestjs, siNodedotjs, siPhp, siPostgresql, siReact, siRedis, siTailwindcss, siThreedotjs,
+  siArcgis, siAstro, siBootstrap, siCss, siDocker, siElasticsearch, siGit, siGo, siGsap, siHtml5, siJavascript, siLaravel,
+  siLeaflet, siMysql, siNestjs, siNextdotjs, siNodedotjs, siPhp, siPostgresql, siReact, siRedis, siTailwindcss, siThreedotjs,
   siTypescript,
 } from 'simple-icons';
 
 /** Ikon per teknologi. Cari nama ikon lain di https://simpleicons.org */
 export const icons: Record<string, { path: string; hex: string }> = {
   ArcGIS: siArcgis,
+  Astro: siAstro,
   Bootstrap: siBootstrap,
   CSS: siCss,
   Docker: siDocker,
@@ -20,6 +21,7 @@ export const icons: Record<string, { path: string; hex: string }> = {
   Leaflet: siLeaflet,
   MySQL: siMysql,
   NestJS: siNestjs,
+  'Next.js': siNextdotjs,
   'Node.js': siNodedotjs,
   PHP: siPhp,
   PostgreSQL: siPostgresql,
