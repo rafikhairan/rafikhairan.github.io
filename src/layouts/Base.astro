@@ -2,7 +2,6 @@
 import '@/styles/global.css';
 import { MessagesSquare } from 'lucide-react';
 import Navbar from '@/components/Navbar';
-import FooterScene from '@/components/FooterScene.astro';
 import SectionTitle from '@/components/SectionTitle.astro';
 import { href } from '@/lib/url';
 import { site } from '@/site';
@@ -63,7 +62,7 @@ const pageTitle = title ? `${title} | ${site.name}` : `${site.name}, ${site.role
         aria-hidden="true"
       >
       </div>
-      <div class="wrap grid gap-10 pt-16 pb-10 sm:pt-24 sm:pb-6 md:grid-cols-[1fr_auto] md:items-end">
+      <div class="wrap grid gap-10 py-16 sm:py-24 md:grid-cols-[1fr_auto] md:items-end">
         <div>
           <SectionTitle title="Mari ngobrol" icon={MessagesSquare} />
           <a
@@ -83,7 +82,6 @@ const pageTitle = title ? `${title} | ${site.name}` : `${site.name}, ${site.role
           }
         </ul>
       </div>
-      <FooterScene />
     </footer>
   </body>
 </html>
