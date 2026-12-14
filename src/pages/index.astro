@@ -1,0 +1,134 @@
+---
+import { getCollection } from 'astro:content';
+import { Award, BookOpenText, BriefcaseBusiness, CodeXml, GraduationCap, University } from 'lucide-react';
+import Base from '@/layouts/Base.astro';
+import GradientText from '@/components/reactbits/GradientText';
+import DownloadButton from '@/components/DownloadButton';
+import HeroRays from '@/components/HeroRays';
+import IdLanyard from '@/components/IdLanyard';
+import SectionHeader from '@/components/SectionHeader.astro';
+import SocialIcon from '@/components/SocialIcon';
+import ProjectList from '@/components/ProjectList.astro';
+import ProjectScroll from '@/components/ProjectScroll.astro';
+import Roadmap from '@/components/Roadmap';
+import TechStack from '@/components/TechStack';
+import { href } from '@/lib/url';
+import { site } from '@/site';
+
+const projects = (await getCollection('projects')).sort((a, b) => b.data.order - a.data.order);
+
+const credentialIcons = { award: Award, paper: BookOpenText, degree: University };
+const month = (d: Date) =>
+  d.toLocaleDateString('id-ID', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const jobs = (await getCollection('experience'))
+  .sort((a, b) => +b.data.start - +a.data.start)
+  .map(({ data, rendered }) => ({
+    role: data.role,
+    company: data.company,
+    period: `${month(data.start)} – ${data.end ? month(data.end) : 'sekarang'}`,
+    html: rendered?.html ?? '',
+  }));
+---
+
+<Base>
+  {/* Margin negatif: hero naik ke belakang navbar yang melayang. */}
+  <header class="relative -mt-15 overflow-hidden">
+    <div class="grid-lines absolute inset-0" aria-hidden="true"></div>
+    <div class="absolute inset-0" aria-hidden="true"><HeroRays client:idle /></div>
+    <div class="wrap pointer-events-none relative z-10 flex flex-col justify-center pt-32 pb-10 lg:min-h-[max(42rem,calc(100svh-9rem))] lg:pb-10">
+      <div class="pointer-events-auto lg:w-[52%]">
+        <h1 class="enter text-[clamp(3.25rem,6.6vw,6rem)] leading-[1.02] tracking-[-0.03em]">
+          <GradientText client:load scale={2} colors={['var(--brand-from)', 'var(--brand-to)']}>{site.name}</GradientText>
+        </h1>
+        <div class="enter mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 [--wait:90ms]">
+          <p class="text-xl font-medium sm:text-2xl">{site.role}</p>
+          <span class="h-5 w-px bg-input max-sm:hidden" aria-hidden="true"></span>
+          <ul class="-ml-2.5 flex sm:ml-0">
+            {
+              site.links.map((l) => (
+                <li>
+                  <a
+                    href={l.url}
+                    target="_blank"
+                    rel="noopener"
+                    aria-label={l.label}
+                    class="grid size-11 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  >
+                    <SocialIcon name={l.label} />
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <p class="enter mt-4 max-w-[46ch] text-lg leading-relaxed text-muted-foreground [--wait:180ms]">{site.intro}</p>
+        <div class="enter mt-8 flex flex-wrap gap-3 [--wait:270ms]">
+          <DownloadButton client:load href={href(site.cv)} filename={`CV ${site.name}.pdf`} label="Download CV" />
+          <DownloadButton client:load href={href(site.portfolio)} filename={`Portfolio ${site.name}.pdf`} label="Download portfolio" />
+        </div>
+      </div>
+    </div>
+    {/* Di layar besar area lanyard melebar sampai tepi kanan supaya ayunannya tidak terpotong. */}
+    <div
+      class="h-[34rem] max-lg:[mask-image:linear-gradient(transparent,#000_18%)] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[54%] lg:[mask-image:linear-gradient(to_right,transparent,#000_14%)]"
+      aria-hidden="true"
+    >
+      <IdLanyard
+        client:only="react"
+        name={site.name}
+        handle={site.handle}
+        photo={site.photo ? href(site.photo) : undefined}
+      />
+    </div>
+  </header>
+
+  <main>
+    <section class="enter wrap relative z-10 pt-6 [--wait:360ms] lg:pt-0">
+      <h2 class="sr-only">Tech stack</h2>
+      <TechStack client:load />
+    </section>
+
+    <section id="project" class="wrap py-16 sm:py-20">
+      <SectionHeader
+        icon={CodeXml}
+        title="Project"
+        description="Dari sistem internal perusahaan sampai website publik. Klik salah satunya untuk melihat detail."
+      />
+      <ProjectScroll projects={projects.filter((p) => p.data.featured)} />
+      <h3 class="mt-14 text-2xl">Project lainnya</h3>
+      <ProjectList projects={projects.filter((p) => !p.data.featured)} />
+    </section>
+
+    <section id="pengalaman" class="wrap py-12 sm:py-16">
+      <SectionHeader
+        icon={BriefcaseBusiness}
+        title="Pengalaman"
+        description="Perjalanan saya sebagai programmer dan web developer, mulai dari yang terbaru."
+      />
+      <Roadmap client:visible jobs={jobs} />
+    </section>
+
+    <section id="pendidikan" class="wrap pt-12 pb-20 sm:pt-16 sm:pb-24">
+      <SectionHeader
+        icon={GraduationCap}
+        title={'Pendidikan\ndan sertifikasi'}
+        description="Latar belakang akademik, publikasi ilmiah, dan sertifikasi kompetensi."
+      />
+      <ul class="divide-y border-y">
+        {
+          site.credentials.map((c) => {
+            const Icon = credentialIcons[c.icon];
+            return (
+              <li class="reveal grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1.5 py-5 md:grid-cols-[auto_7.5rem_1.3fr_1fr] md:gap-x-6 md:px-4">
+                <Icon className="size-6 text-(--brand-to)" aria-hidden="true" />
+                <p class="text-muted-foreground">{c.year}</p>
+                <h3 class="text-lg leading-snug max-md:col-span-2 max-md:mt-1">{c.title}</h3>
+                <p class="leading-relaxed text-muted-foreground max-md:col-span-2">{c.detail}</p>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </section>
+  </main>
+</Base>

@@ -1,0 +1,13 @@
+---
+import Base from '@/layouts/Base.astro';
+import { buttonVariants } from '@/components/ui/button';
+import { href } from '@/lib/url';
+---
+
+<Base title="Halaman tidak ditemukan">
+  <main class="wrap py-32">
+    <h1 class="text-5xl sm:text-7xl">Halaman ini tidak ada</h1>
+    <p class="mt-5 text-lg">Alamatnya mungkin salah ketik atau sudah dipindah.</p>
+    <a href={href()} class={buttonVariants({ size: 'lg', className: 'mt-8' })}>Ke halaman utama</a>
+  </main>
+</Base>

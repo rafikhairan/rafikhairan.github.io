@@ -1,0 +1,15 @@
+---
+import type { LucideIcon } from 'lucide-react';
+
+interface Props {
+  title: string;
+  icon: LucideIcon;
+}
+const { title, icon: Icon } = Astro.props;
+---
+
+{/* Tinggi ikon = satu baris judul, jadi tetap sejajar baris pertama kalau judulnya dua baris. */}
+<h2 class="flex items-start gap-[0.3em] text-3xl text-balance sm:text-5xl">
+  <Icon className="h-[1lh] w-[0.8em] shrink-0 text-(--brand-to)" strokeWidth={1.75} aria-hidden="true" />
+  <span class="whitespace-pre-line">{title}</span>
+</h2>

@@ -1,0 +1,88 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import Gallery from '@/components/Gallery';
+import TechBadge from '@/components/TechBadge';
+import TechCover from '@/components/TechCover';
+import { buttonVariants } from '@/components/ui/button';
+
+export async function getStaticPaths() {
+  return (await getCollection('projects')).map((project) => ({
+    params: { id: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { title, summary, cover, coverAlt, gallery, tech, demo, repo } = project.data;
+const { Content } = await render(project);
+const og = cover && await getImage({ src: cover, width: 1200, format: 'png' });
+const shots = await Promise.all(
+  gallery.map(async ({ image, alt }) => ({
+    alt,
+    width: image.width,
+    height: image.height,
+    thumb: (await getImage({ src: image, width: Math.min(image.width, 1000) })).src,
+    full: (await getImage({ src: image, width: Math.min(image.width, 2000) })).src,
+  })),
+);
+---
+
+<Base title={title} description={summary} image={og?.src}>
+  <header>
+    <div class="wrap pt-16 pb-12 sm:pt-24 sm:pb-16">
+      <h1 class="text-5xl sm:text-7xl">{title}</h1>
+      <p class="mt-5 max-w-[55ch] text-xl leading-relaxed text-muted-foreground">{summary}</p>
+    </div>
+  </header>
+  <main class="wrap pb-24">
+    {
+      cover ? (
+        <Image
+          src={cover}
+          alt={coverAlt}
+          widths={[480, 800, 1200, 1600]}
+          sizes="(min-width: 1152px) 1088px, 100vw"
+          loading="eager"
+          class="w-full rounded-3xl"
+        />
+      ) : (
+        <TechCover tech={tech} className="h-64 rounded-3xl sm:h-80" />
+      )
+    }
+    <div class="mt-12 grid gap-12 md:grid-cols-[1fr_15rem]">
+      <div class="prose-md min-w-0"><Content /></div>
+      <aside class="space-y-6 md:row-start-1 md:col-start-2">
+        <dl class="space-y-4">
+          {
+            tech.length > 0 && (
+              <div>
+                <dt class="text-muted-foreground">Teknologi</dt>
+                <dd class="mt-2 flex flex-wrap gap-2">
+                  {tech.map((t) => <TechBadge name={t} />)}
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+        {
+          (demo || repo) && (
+            <div class="flex flex-wrap gap-3">
+              {demo && <a href={demo} class={buttonVariants()}>Buka demo</a>}
+              {repo && <a href={repo} class={buttonVariants({ variant: 'outline' })}>Lihat kode</a>}
+            </div>
+          )
+        }
+      </aside>
+    </div>
+    {
+      gallery.length > 0 && (
+        <section class="mt-20">
+          <h2 class="text-3xl">Tampilan lainnya</h2>
+          <Gallery client:visible shots={shots} />
+        </section>
+      )
+    }
+  </main>
+</Base>

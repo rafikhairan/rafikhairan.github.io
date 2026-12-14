@@ -1,0 +1,171 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/geist';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Ganti warna web di sini. Warna neon ada di src/lib/neon.ts. */
+:root {
+  --radius: 0.75rem;
+  --background: #ffffff;
+  --foreground: #1d1d1f;
+  --card: #f5f5f7;
+  --card-foreground: #1d1d1f;
+  --popover: #ffffff;
+  --popover-foreground: #1d1d1f;
+  --primary: #1d1d1f;
+  --primary-foreground: #ffffff;
+  --secondary: #e8e8ed;
+  --secondary-foreground: #1d1d1f;
+  --muted: #f5f5f7;
+  --muted-foreground: #66666b;
+  --accent: #e8e8ed;
+  --accent-foreground: #1d1d1f;
+  --destructive: #d70015;
+  --border: #dedee3;
+  --input: #d2d2d7;
+  --ring: #1c82ad;
+  --brand-from: #15698c;
+  --brand-to: #058a5f;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --card: #0f0f0f;
+  --card-foreground: #ededed;
+  --popover: #141414;
+  --popover-foreground: #ededed;
+  --primary: #ededed;
+  --primary-foreground: #0a0a0a;
+  --secondary: #1d1d1d;
+  --secondary-foreground: #ededed;
+  --muted: #0f0f0f;
+  --muted-foreground: #a3a3a3;
+  --accent: #1d1d1d;
+  --accent-foreground: #ededed;
+  --destructive: #ff6961;
+  --border: #2b2b2b;
+  --input: #3a3a3a;
+  --ring: #03c988;
+  --brand-from: #2b9fd0;
+  --brand-to: #03c988;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Geist Variable', sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4rem;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-semibold text-balance;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Pembuka hero, sekali saat halaman dibuka. --wait mengikuti urutan baca: nama, role, deskripsi, tombol, tech stack.
+       Semua teks pakai CSS ini, jangan komponen JavaScript: teksnya bakal terlambat muncul. */
+    .enter {
+      animation: hero-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--wait, 0ms) both;
+    }
+    /* Muncul halus saat masuk layar. Ditulis terpisah karena minifier merusak singkatan animation. */
+    @supports (animation-timeline: view()) {
+      .reveal {
+        animation-name: reveal;
+        animation-duration: auto;
+        animation-timing-function: ease-out;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 0% entry min(100%, 16rem);
+      }
+    }
+  }
+  /* Garis kisi tipis di hero, memudar ke tepi */
+  .grid-lines {
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--foreground) 7%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 7%, transparent) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 90% 80% at 50% 35%, #000 30%, transparent 85%);
+  }
+  /* Isi file Markdown di halaman detail project */
+  .prose-md {
+    @apply max-w-[68ch] text-lg leading-relaxed;
+    & > * + * { margin-top: 1.25em; }
+    & h2 { @apply text-3xl; margin-top: 2em; }
+    & h3 { @apply text-xl; margin-top: 1.75em; }
+    & ul { @apply list-disc pl-6; }
+    & ol { @apply list-decimal pl-6; }
+    & a { @apply underline underline-offset-4; }
+    & img { @apply h-auto w-full rounded-lg; }
+    & code { @apply rounded bg-muted px-1.5 py-0.5 text-[0.9em]; }
+    & pre { @apply overflow-x-auto rounded-lg p-4 text-base; }
+    & pre code { @apply bg-transparent p-0; }
+  }
+}
+
+/* Jangan dinamai "enter": bentrok dengan tw-animate-css dan animasinya tidak jalan. */
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(14px);
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}

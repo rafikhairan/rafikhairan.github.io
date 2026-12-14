@@ -1,0 +1,192 @@
+---
+// Pemandangan penutup: nama besar muncul dari balik pegunungan berkabut dan hutan pinus.
+// Semua bentuknya dibuat saat build dari angka acak yang tetap, jadi hasilnya selalu sama.
+import { site } from '@/site';
+
+const W = 1600;
+const H = 520;
+const words = site.name.split(' ');
+const shortName = `${words[0]} ${words.at(-1)}`;
+
+const random = (seed: number) => () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+
+/** Garis punggung gunung: beberapa gelombang acak, dari yang lebar sampai yang kecil. */
+function ridge(seed: number, base: number, height: number, wave: number, shape = (_: number) => 0) {
+  const octaves = [1, 0.5, 0.25, 0.12, 0.06].map((amp, i) => {
+    const r = random(seed + i * 977);
+    return { amp, size: wave / 2 ** i, values: Array.from({ length: 90 }, r) };
+  });
+  return (x: number) => {
+    const noise = octaves.reduce((sum, { amp, size, values }) => {
+      const at = x / size + 2;
+      const i = Math.floor(at);
+      const t = at - i;
+      const s = t * t * (3 - 2 * t);
+      return sum + amp * (values[i % 90] * (1 - s) + values[(i + 1) % 90] * s - 0.5);
+    }, 0);
+    return base - height * noise - shape(x);
+  };
+}
+
+const area = (line: (x: number) => number, step = 8) => {
+  const points = Array.from({ length: W / step + 1 }, (_, i) => `${i * step} ${line(i * step).toFixed(1)}`);
+  return `M0 ${H}L${points.join('L')}L${W} ${H}Z`;
+};
+
+/** Tangkuban Parahu: lereng panjang dengan puncak datar. */
+const boat = (x: number) => {
+  const t = Math.max(0, 1 - Math.max(0, Math.abs(x - 1080) - 130) / 430);
+  return 120 * t * t * (3 - 2 * t);
+};
+
+const ridges = [
+  ridge(11, 250, 60, 420, boat),
+  ridge(47, 300, 110, 360),
+  ridge(83, 352, 100, 300),
+  ridge(129, 402, 80, 260),
+];
+
+/** Hutan pinus: lebih tinggi di tepi, terbuka di tengah. */
+const ground = ridge(211, 478, 34, 380);
+const forest = (() => {
+  const r = random(389);
+  let d = area(ground, 20);
+  for (let x = -10; x < W + 10; x += 7 + r() * 11) {
+    const side = Math.abs(x - W / 2) / (W / 2);
+    const h = (26 + 92 * side ** 1.6) * (0.6 + r() * 0.65);
+    const w = h * (0.17 + r() * 0.05);
+    const y = ground(Math.max(0, x)) + 8;
+    const tiers = 5;
+    const right: string[] = [];
+    const left: string[] = [];
+    for (let i = 1; i <= tiers; i++) {
+      const ty = y - h + (h * i) / tiers;
+      const tw = (w * i) / tiers;
+      right.push(`L${(x + tw).toFixed(1)} ${ty.toFixed(1)}L${(x + tw * 0.5).toFixed(1)} ${(ty - h * 0.03).toFixed(1)}`);
+      left.unshift(`L${(x - tw * 0.5).toFixed(1)} ${(ty - h * 0.03).toFixed(1)}L${(x - tw).toFixed(1)} ${ty.toFixed(1)}`);
+    }
+    d += `M${x.toFixed(1)} ${(y - h).toFixed(1)}${right.join('')}${left.join('')}Z`;
+  }
+  return d;
+})();
+
+const starRandom = random(57);
+const stars = Array.from({ length: 70 }, () => [starRandom() * 100, starRandom() * 55, 0.5 + starRandom() * 1.1]);
+---
+
+<div class="scene relative isolate overflow-hidden" aria-hidden="true">
+  <div class="glow absolute inset-0 -z-10"></div>
+  <svg class="stars absolute inset-0 -z-10 size-full" fill="currentColor">
+    {stars.map(([x, y, r], i) => <circle cx={`${x}%`} cy={`${y}%`} r={r} opacity={0.25 + (i % 4) * 0.18} />)}
+  </svg>
+
+  <p class="name text-center font-semibold whitespace-nowrap select-none">{shortName}</p>
+
+  <svg class="land relative block w-full" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice">
+    <defs>
+      {
+        ridges.map((_, i) => (
+          <linearGradient id={`land-${i}`} x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color={`var(--land-${i})`} />
+            <stop offset="0.75" stop-color={`var(--mist-${i})`} />
+          </linearGradient>
+        ))
+      }
+    </defs>
+    {ridges.map((line, i) => <path class="layer" style={`--shift:${56 - i * 13}px`} d={area(line)} fill={`url(#land-${i})`} />)}
+    <path d={forest} fill="var(--forest)"></path>
+  </svg>
+  <div class="grain pointer-events-none absolute inset-0"></div>
+</div>
+
+<style>
+  .scene {
+    --land-0: #a9d6d3;
+    --mist-0: #e2f3ef;
+    --land-1: #74b9b1;
+    --mist-1: #c5e6df;
+    --land-2: #3f9185;
+    --mist-2: #93cbbe;
+    --land-3: #1d6459;
+    --mist-3: #4f9a8a;
+    --forest: #0b3730;
+    --sky: color-mix(in srgb, var(--brand-to) 34%, transparent);
+    --name: linear-gradient(to bottom, var(--brand-from), var(--brand-to) 85%);
+  }
+  :global(.dark) .scene {
+    --land-0: #124549;
+    --mist-0: #238577;
+    --land-1: #103f43;
+    --mist-1: #1a655c;
+    --land-2: #0b2b2e;
+    --mist-2: #103f3b;
+    --land-3: #071b1d;
+    --mist-3: #0a2826;
+    --forest: #030908;
+    --sky: color-mix(in srgb, var(--brand-to) 52%, transparent);
+    --name: linear-gradient(to bottom, #fff 20%, #9fe8d0 80%);
+  }
+  .glow {
+    background: radial-gradient(ellipse 75% 62% at 50% 68%, var(--sky), transparent);
+  }
+  .stars {
+    display: none;
+  }
+  :global(.dark) .stars {
+    display: block;
+  }
+  .name {
+    padding-top: 0.12em;
+    font-size: 15.8vw;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    background: var(--name);
+    background-clip: text;
+    color: transparent;
+  }
+  .land {
+    height: max(17rem, 32.5vw);
+    margin-top: calc(-10vw - 3rem);
+  }
+  .grain {
+    opacity: 0.16;
+    mask-image: linear-gradient(transparent, #000 45%);
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* Nama naik dari balik gunung selama footer digulir masuk. Ditulis terpisah karena minifier merusak singkatannya. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .scene {
+        view-timeline-name: --scene;
+      }
+      .name,
+      .layer {
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --scene;
+        animation-range: entry 10% entry 100%;
+      }
+      .name {
+        animation-name: name-rise;
+      }
+      .layer {
+        animation-name: layer-rise;
+      }
+    }
+  }
+  @keyframes name-rise {
+    from {
+      transform: translateY(70%);
+    }
+  }
+  @keyframes layer-rise {
+    from {
+      transform: translateY(var(--shift));
+    }
+  }
+</style>

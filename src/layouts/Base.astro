@@ -1,0 +1,89 @@
+---
+import '@/styles/global.css';
+import { MessagesSquare } from 'lucide-react';
+import Navbar from '@/components/Navbar';
+import FooterScene from '@/components/FooterScene.astro';
+import SectionTitle from '@/components/SectionTitle.astro';
+import { href } from '@/lib/url';
+import { site } from '@/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+const { title, description = site.intro, image } = Astro.props;
+const nav = [
+  // Urutannya harus sama dengan urutan bagian di halaman utama.
+  { label: 'Project', href: href('#project') },
+  { label: 'Pengalaman', href: href('#pengalaman') },
+  { label: 'Pendidikan', href: href('#pendidikan') },
+  { label: 'Kontak', href: '#kontak' },
+];
+const current = Astro.url.pathname.includes('/projects/') ? href('#project') : undefined;
+const pageTitle = title ? `${title} | ${site.name}` : `${site.name}, ${site.role}`;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href={href('favicon.svg')} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    <script is:inline>
+      // Dijalankan sebelum halaman tampil supaya mode gelap tidak berkedip putih.
+      (() => {
+        let saved;
+        try {
+          saved = localStorage.getItem('theme');
+        } catch {}
+        // Gelap adalah tampilan utama; terang hanya kalau pengunjung memilihnya.
+        document.documentElement.classList.toggle('dark', saved !== 'light');
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-svh flex-col">
+    <div
+      class="pointer-events-none sticky top-4 z-40 mt-4 flex justify-center px-2 [--nav-font:13px] [--nav-x:6px] sm:[--nav-font:15px] sm:[--nav-x:18px]"
+    >
+      <Navbar client:load items={nav} current={current} />
+    </div>
+    <slot />
+    <footer id="kontak" class="relative isolate mt-auto overflow-hidden">
+      {/* Penutup yang senada dengan hero: kisi tipis dan cahaya dari bawah. */}
+      <div class="grid-lines absolute inset-0 -z-10" aria-hidden="true"></div>
+      <div
+        class="absolute inset-x-0 -bottom-40 -z-10 h-72 bg-linear-to-r from-transparent via-(--brand-to) to-(--brand-from) opacity-25 blur-3xl"
+        aria-hidden="true"
+      >
+      </div>
+      <div class="wrap grid gap-10 pt-16 pb-10 sm:pt-24 sm:pb-6 md:grid-cols-[1fr_auto] md:items-end">
+        <div>
+          <SectionTitle title="Mari ngobrol" icon={MessagesSquare} />
+          <a
+            href={`mailto:${site.email}`}
+            class="mt-5 inline-block text-xl break-all underline decoration-2 underline-offset-4 sm:text-2xl"
+          >
+            {site.email}
+          </a>
+        </div>
+        <ul class="flex flex-wrap gap-x-6 gap-y-2 text-lg">
+          {
+            site.links.map((l) => (
+              <li>
+                <a href={l.url} class="underline-offset-4 hover:underline">{l.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <FooterScene />
+    </footer>
+  </body>
+</html>
