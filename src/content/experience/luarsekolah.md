@@ -1,5 +1,5 @@
 ---
-role: Web Developer
+role: Web Developer (Magang)
 company: Luarsekolah
 start: 2023-09-01
 end: 2023-11-01

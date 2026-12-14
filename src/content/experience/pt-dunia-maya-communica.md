@@ -4,9 +4,7 @@ company: PT Dunia Maya Communica
 start: 2024-09-01
 ---
 
-- Mengembangkan aplikasi web full-stack dari tahap perancangan fitur hingga implementasi sesuai kebutuhan sistem.
-- Merancang dan mengintegrasikan REST API untuk mendukung komunikasi antara frontend, backend, dan database.
-- Mengelola struktur database, termasuk perancangan tabel, relasi data, dan penyesuaian kebutuhan fitur.
-- Melakukan debugging, perbaikan bug, dan pengujian fitur untuk memastikan aplikasi berjalan stabil.
-- Mengembangkan dan menyempurnakan fitur berdasarkan kebutuhan pengguna dan proses bisnis.
-- Menerapkan sistem pemetaan berbasis GIS menggunakan ArcGIS untuk visualisasi dan interaksi data spasial.
+- Mengembangkan sistem manajemen dokumen untuk KCIC (Kereta Cepat Indonesia China) yang mengelola lebih dari 10.000 dokumen dan dipakai lebih dari 100 pengguna, dengan fitur pencarian isi dokumen, hak akses berbasis role, dan impor data massal (NestJS, React, PostgreSQL, Elasticsearch).
+- Mengembangkan sistem pengelolaan aset KCIC untuk lebih dari 12.000 aset, dengan fitur persetujuan dan peta 2D/3D (Go, React, PostGIS, ArcGIS).
+- Membangun aplikasi validasi data hasil survei kelistrikan dengan fitur jadwal survei, peta, dan ekspor Excel (Laravel, React).
+- Membangun sistem HR internal untuk mengelola absensi, cuti, lembur, dan laporan harian (Laravel, React, MySQL).

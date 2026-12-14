@@ -1,12 +1,25 @@
 ---
 title: Document Management System
-summary: "Sistem internal untuk penyimpanan, pencarian, akses, dan monitoring dokumen."
+summary: "Sistem manajemen dokumen KCIC untuk menyimpan, mencari, dan mengatur akses dokumen."
 order: 9
 tech: [React, TypeScript, NestJS, PostgreSQL, Redis, Elasticsearch, Docker]
 ---
 
-Sistem manajemen dokumen internal untuk mengelola penyimpanan, pencarian, akses, dan monitoring dokumen secara terstruktur. Sistem ini mendukung pengelolaan dokumen berbasis role, integrasi penyimpanan file, serta pencatatan aktivitas pengguna untuk kebutuhan audit dan pemantauan.
+Sistem manajemen dokumen yang digunakan KCIC (Kereta Cepat Indonesia China). Saat ini sistem mengelola lebih dari 10.000 dokumen dan dipakai oleh lebih dari 100 pengguna.
 
 ## Yang saya kerjakan
 
-Saya terlibat dalam pengembangan aplikasi, integrasi API, pengelolaan data dokumen, debugging, serta penyempurnaan alur sistem agar pengelolaan dokumen berjalan lebih rapi, aman, dan terkontrol.
+Saya mengerjakan frontend dan backend dalam tim bersama analis, project manager, dan DevOps. Fitur utamanya meliputi:
+
+- Pencarian berdasarkan judul dan isi dokumen
+- Hak akses berbasis role
+- Impor dokumen dalam jumlah banyak
+- Pengelolaan dokumen audit dan catatan aktivitas pengguna
+
+## Tantangan: mencari isi dari berkas besar
+
+**Masalah.** Pengguna perlu mencari dokumen dari isinya, bukan hanya dari judulnya. Namun, membaca teks dari berkas besar butuh waktu dan bisa membebani server.
+
+**Solusi.** Ekstraksi teks saya pindahkan ke antrean di latar belakang dengan BullMQ. Apache Tika membaca teksnya, lalu hasilnya diproses sedikit demi sedikit dan diindeks ke Elasticsearch. Jika gagal, prosesnya dicoba ulang secara otomatis.
+
+**Hasil.** Pengguna bisa langsung melanjutkan pekerjaan setelah mengunggah berkas, dan isi dokumen bisa dicari setelah selesai diproses.
