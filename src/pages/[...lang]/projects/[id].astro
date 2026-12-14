@@ -1,6 +1,6 @@
 ---
 import { render } from 'astro:content';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Image, getImage } from 'astro:assets';
 import Base from '@/layouts/Base.astro';
 import HeroRays from '@/components/HeroRays';
@@ -50,7 +50,11 @@ const shots = await Promise.all(
       <div class="grid-lines absolute inset-0"></div>
       <HeroRays client:idle />
     </div>
-    <div class="wrap relative pt-32 sm:pt-40">
+    <div class="wrap relative pt-26 sm:pt-32">
+      <a href={page(lang, '#project')} class="enter group mb-6 inline-flex items-center gap-2 py-2 text-base font-medium text-muted-foreground transition-colors hover:text-foreground">
+        <ArrowLeft className="size-4.5 transition-transform duration-300 group-hover:-translate-x-1" aria-hidden="true" />
+        {t.project.back}
+      </a>
       <h1 class="enter text-5xl sm:text-7xl">{title}</h1>
       <p class="enter mt-5 max-w-[55ch] text-lg leading-relaxed text-muted-foreground [--wait:90ms] sm:text-xl">{summary}</p>
       <ul class="enter mt-6 flex flex-wrap gap-2 [--wait:180ms]" aria-label={t.tech}>
