@@ -1,23 +1,28 @@
 ---
 import { getCollection, render } from 'astro:content';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Image, getImage } from 'astro:assets';
 import Base from '@/layouts/Base.astro';
-import Gallery from '@/components/Gallery';
+import HeroRays from '@/components/HeroRays';
 import TechBadge from '@/components/TechBadge';
 import TechCover from '@/components/TechCover';
+import ZoomImage from '@/components/ZoomImage';
 import { buttonVariants } from '@/components/ui/button';
+import { href } from '@/lib/url';
 
 export async function getStaticPaths() {
-  return (await getCollection('projects')).map((project) => ({
+  const projects = (await getCollection('projects')).sort((a, b) => b.data.order - a.data.order);
+  return projects.map((project, i) => ({
     params: { id: project.id },
-    props: { project },
+    props: { project, next: projects[(i + 1) % projects.length] },
   }));
 }
 
-const { project } = Astro.props;
+const { project, next } = Astro.props;
 const { title, summary, cover, coverAlt, gallery, tech, demo, repo } = project.data;
 const { Content } = await render(project);
 const og = cover && await getImage({ src: cover, width: 1200, format: 'png' });
+const coverFull = cover && (await getImage({ src: cover, width: Math.min(cover.width, 2000) })).src;
 const shots = await Promise.all(
   gallery.map(async ({ image, alt }) => ({
     alt,
@@ -30,59 +35,78 @@ const shots = await Promise.all(
 ---
 
 <Base title={title} description={summary} image={og?.src}>
-  <header>
-    <div class="wrap pt-16 pb-12 sm:pt-24 sm:pb-16">
-      <h1 class="text-5xl sm:text-7xl">{title}</h1>
-      <p class="mt-5 max-w-[55ch] text-xl leading-relaxed text-muted-foreground">{summary}</p>
+  {/* Latar sama dengan hero di halaman utama, termasuk margin negatif supaya naik ke belakang navbar. */}
+  <header class="relative -mt-15 overflow-hidden">
+    <div class="absolute inset-x-0 top-0 h-[44rem]" aria-hidden="true">
+      <div class="grid-lines absolute inset-0"></div>
+      <HeroRays client:idle />
     </div>
-  </header>
-  <main class="wrap pb-24">
-    {
-      cover ? (
-        <Image
-          src={cover}
-          alt={coverAlt}
-          widths={[480, 800, 1200, 1600]}
-          sizes="(min-width: 1152px) 1088px, 100vw"
-          loading="eager"
-          class="w-full rounded-3xl"
-        />
-      ) : (
-        <TechCover tech={tech} className="h-64 rounded-3xl sm:h-80" />
-      )
-    }
-    <div class="mt-12 grid gap-12 md:grid-cols-[1fr_15rem]">
-      <div class="prose-md min-w-0"><Content /></div>
-      <aside class="space-y-6 md:row-start-1 md:col-start-2">
-        <dl class="space-y-4">
-          {
-            tech.length > 0 && (
-              <div>
-                <dt class="text-muted-foreground">Teknologi</dt>
-                <dd class="mt-2 flex flex-wrap gap-2">
-                  {tech.map((t) => <TechBadge name={t} />)}
-                </dd>
-              </div>
-            )
-          }
-        </dl>
+    <div class="wrap relative pt-32 sm:pt-40">
+      <h1 class="enter text-5xl sm:text-7xl">{title}</h1>
+      <p class="enter mt-5 max-w-[55ch] text-lg leading-relaxed text-muted-foreground [--wait:90ms] sm:text-xl">{summary}</p>
+      <ul class="enter mt-6 flex flex-wrap gap-2 [--wait:180ms]" aria-label="Teknologi">
+        {tech.map((t) => <li><TechBadge name={t} /></li>)}
+      </ul>
+      {
+        (demo || repo) && (
+          <div class="enter mt-8 flex flex-wrap gap-3 [--wait:270ms]">
+            {demo && (
+              <a href={demo} target="_blank" rel="noopener" class={buttonVariants({ className: 'h-12 gap-2 rounded-xl px-6 text-base has-[>svg]:px-6 md:text-base' })}>
+                Buka website <ArrowUpRight className="size-4.5" aria-hidden="true" />
+              </a>
+            )}
+            {repo && (
+              <a href={repo} target="_blank" rel="noopener" class={buttonVariants({ variant: 'outline', className: 'h-12 rounded-xl px-6 text-base md:text-base' })}>
+                Lihat kode
+              </a>
+            )}
+          </div>
+        )
+      }
+      <div class="enter mt-10 [--wait:360ms] sm:mt-14">
         {
-          (demo || repo) && (
-            <div class="flex flex-wrap gap-3">
-              {demo && <a href={demo} class={buttonVariants()}>Buka website</a>}
-              {repo && <a href={repo} class={buttonVariants({ variant: 'outline' })}>Lihat kode</a>}
-            </div>
+          cover ? (
+            <ZoomImage client:idle full={coverFull!} alt={coverAlt}>
+              <Image
+                src={cover}
+                alt={coverAlt}
+                widths={[480, 800, 1200, 1600]}
+                sizes="(min-width: 1152px) 1088px, 100vw"
+                loading="eager"
+                class="w-full rounded-2xl border sm:rounded-3xl"
+              />
+            </ZoomImage>
+          ) : (
+            <TechCover tech={tech} className="h-64 rounded-3xl sm:h-80" />
           )
         }
-      </aside>
+      </div>
     </div>
+  </header>
+  <main class="wrap pt-14 pb-12 sm:pt-20">
+    <div class="prose-md project-text"><h2>Tentang project</h2><Content /></div>
     {
       gallery.length > 0 && (
-        <section class="mt-20">
-          <h2 class="text-3xl">Tampilan lainnya</h2>
-          <Gallery client:visible shots={shots} />
+        <section class="mt-20 sm:mt-28">
+          <h2 class="text-2xl sm:text-3xl">Tampilan lainnya</h2>
+          <ul class="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-6">
+            {shots.map((s) => (
+              <li class="reveal">
+                <ZoomImage client:visible full={s.full} alt={s.alt}>
+                  <img src={s.thumb} alt={s.alt} width={s.width} height={s.height} loading="lazy" class="w-full rounded-2xl border" />
+                </ZoomImage>
+              </li>
+            ))}
+          </ul>
         </section>
       )
     }
+    <a href={href(`projects/${next.id}/`)} class="group mt-20 flex items-center justify-between gap-6 border-y py-8 sm:mt-28">
+      <span>
+        <span class="text-muted-foreground">Project berikutnya</span>
+        <span class="mt-2 block text-2xl leading-tight font-semibold tracking-[-0.025em] sm:text-4xl">{next.data.title}</span>
+      </span>
+      <ArrowRight className="size-8 shrink-0 text-(--brand-to) transition-transform duration-300 group-hover:translate-x-1 sm:size-10" strokeWidth={1.75} aria-hidden="true" />
+    </a>
   </main>
 </Base>
