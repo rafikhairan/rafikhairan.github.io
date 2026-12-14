@@ -132,4 +132,4 @@ Kalau komponen memakai `next/image` atau `next/link`, ganti dengan `<img>` dan `
 
 1. Buat repo public di GitHub. Nama `username.github.io` memberi alamat tanpa subfolder.
 2. Di repo, buka Settings > Pages, lalu pilih **GitHub Actions** sebagai Source.
-3. Push ke branch `main`. Setiap push berikutnya memperbarui web secara otomatis.
+3. Push ke branch `master`. Setiap push berikutnya memperbarui web secara otomatis.
