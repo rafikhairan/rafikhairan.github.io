@@ -21,12 +21,16 @@ function NavLink({ href, ...props }: ComponentProps<'a'>) {
 }
 
 interface Props {
-  items: { label: string; href: string }[];
+  items: { label: string; href: string; ariaLabel?: string }[];
   /** Menu yang aktif di halaman selain halaman utama. */
   current?: string;
+  label: string;
+  themeLabel: string;
+  /** Tombol ganti bahasa di ujung kanan. */
+  language: { label: string; href: string; ariaLabel: string };
 }
 
-export default function Navbar({ items, current = '' }: Props) {
+export default function Navbar({ items, current = '', label, themeLabel, language }: Props) {
   const dark = useDark();
   const [active, setActive] = useState(current);
 
@@ -54,15 +58,15 @@ export default function Navbar({ items, current = '' }: Props) {
     <div className="flex w-full justify-center">
       <PillNav
         logo={dark ? <Sun /> : <Moon />}
-        logoAlt="Ganti mode terang atau gelap"
+        logoAlt={themeLabel}
         logoHref={THEME}
         linkComponent={NavLink}
         items={items}
+        end={language}
         activeHref={active}
         theme={dark ? 'dark' : 'light'}
-        highlightColor="linear-gradient(90deg, #2b9fd0, #03c988)"
-        highlightTextColor="#04140e"
-        ariaLabel="Utama"
+        highlightColor={dark ? '#ededed' : '#1d1d1f'}
+        ariaLabel={label}
         className="pointer-events-auto"
         style={
           {
@@ -70,6 +74,9 @@ export default function Navbar({ items, current = '' }: Props) {
             '--pn-x': 'var(--nav-x)',
             '--pn-font': 'var(--nav-font)',
             '--pn-mark': '18px',
+            '--pn-h': 'var(--nav-h)',
+            '--pn-inner': 'calc(var(--nav-h) - 8px)',
+            '--pn-gap': 'var(--nav-gap)',
             // Abu-abu netral; bawaannya agak ungu.
             ...(dark && {
               '--pn-surface': 'rgb(20 20 20 / 0.7)',

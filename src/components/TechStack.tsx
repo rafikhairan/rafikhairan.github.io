@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import MagicBento from '@/components/reactbits/MagicBento';
 import TechIcon from '@/components/TechIcon';
 import { neon } from '@/lib/neon';
@@ -14,13 +15,13 @@ const widths = [
   [3, 1],
 ];
 
-const items = stack.map(({ group, items: techs }, i) => ({
+const buildItems = (names: Record<string, string>) => stack.map(({ group, items: techs }, i) => ({
   id: group,
   colSpan: widths[i][0],
   compactSpan: widths[i][1],
   content: (
     <>
-      <h3 className="text-base text-muted-foreground">{group}</h3>
+      <h3 className="text-base text-muted-foreground">{names[group] ?? group}</h3>
       <ul className="flex flex-wrap gap-2">
         {techs.map((name) => (
           <li
@@ -36,8 +37,10 @@ const items = stack.map(({ group, items: techs }, i) => ({
   ),
 }));
 
-export default function TechStack() {
+/** `names`: nama kelompok dalam bahasa lain; yang tidak disebut tampil apa adanya. */
+export default function TechStack({ names }: { names: Record<string, string> }) {
   const dark = useDark();
+  const items = useMemo(() => buildItems(names), [names]);
   return (
     <MagicBento
       items={items}

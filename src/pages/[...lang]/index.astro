@@ -1,5 +1,4 @@
 ---
-import { getCollection } from 'astro:content';
 import { Award, BookOpenText, BriefcaseBusiness, CodeXml, GraduationCap, University } from 'lucide-react';
 import Base from '@/layouts/Base.astro';
 import GradientText from '@/components/reactbits/GradientText';
@@ -12,25 +11,29 @@ import ProjectList from '@/components/ProjectList.astro';
 import ProjectScroll from '@/components/ProjectScroll.astro';
 import Roadmap from '@/components/Roadmap';
 import TechStack from '@/components/TechStack';
+import { langPaths, useTexts, type Lang } from '@/i18n';
+import { getJobs, getProjects } from '@/lib/content';
 import { href } from '@/lib/url';
 import { site } from '@/site';
 
-const projects = (await getCollection('projects')).sort((a, b) => b.data.order - a.data.order);
+export const getStaticPaths = () => langPaths.map(({ param, lang }) => ({ params: { lang: param }, props: { lang } }));
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useTexts(lang);
+const projects = await getProjects(lang);
 
 const credentialIcons = { award: Award, paper: BookOpenText, degree: University };
 const month = (d: Date) =>
-  d.toLocaleDateString('id-ID', { month: 'short', year: 'numeric', timeZone: 'UTC' });
-const jobs = (await getCollection('experience'))
-  .sort((a, b) => +b.data.start - +a.data.start)
-  .map(({ data, rendered }) => ({
-    role: data.role,
-    company: data.company,
-    period: `${month(data.start)} – ${data.end ? month(data.end) : 'sekarang'}`,
-    html: rendered?.html ?? '',
-  }));
+  d.toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const jobs = (await getJobs(lang)).map(({ data, rendered }) => ({
+  role: data.role,
+  company: data.company,
+  period: `${month(data.start)} – ${data.end ? month(data.end) : t.experience.present}`,
+  html: rendered?.html ?? '',
+}));
 ---
 
-<Base>
+<Base lang={lang}>
   {/* Margin negatif: hero naik ke belakang navbar yang melayang. */}
   <header class="relative -mt-15 overflow-hidden max-lg:flex max-lg:flex-col">
     <div class="grid-lines absolute inset-0" aria-hidden="true"></div>
@@ -61,10 +64,10 @@ const jobs = (await getCollection('experience'))
             }
           </ul>
         </div>
-        <p class="enter mt-4 max-w-[46ch] leading-relaxed text-muted-foreground sm:text-lg [--wait:180ms]">{site.intro}</p>
+        <p class="enter mt-4 max-w-[46ch] leading-relaxed text-muted-foreground sm:text-lg [--wait:180ms]">{t.intro}</p>
         <div class="enter mt-8 flex flex-wrap gap-3 max-sm:flex-col [--wait:270ms]">
-          <DownloadButton client:load href={href(site.cv)} filename={`CV ${site.name}.pdf`} label="Download CV" />
-          <DownloadButton client:load href={href(site.portfolio)} filename={`Portfolio ${site.name}.pdf`} label="Download portfolio" />
+          <DownloadButton client:load href={href(t.cv.file)} filename={t.cv.filename} label={t.cv.label} />
+          <DownloadButton client:load href={href(t.portfolio.file)} filename={t.portfolio.filename} label={t.portfolio.label} />
         </div>
       </div>
     </div>
@@ -86,21 +89,21 @@ const jobs = (await getCollection('experience'))
   <main>
     <section class="enter wrap relative z-10 pt-6 [--wait:360ms] lg:pt-0">
       <h2 class="sr-only">Tech stack</h2>
-      <TechStack client:load />
+      <TechStack client:load names={t.stack} />
     </section>
 
     <section id="project" class="wrap py-16 sm:py-20">
       <SectionHeader
         icon={CodeXml}
-        title="Project"
-        description="Dari sistem internal perusahaan sampai website publik. Klik salah satunya untuk melihat detail."
+        title={t.project.title}
+        description={t.project.description}
       />
-      <ProjectScroll projects={projects.filter((p) => p.data.featured)} />
+      <ProjectScroll lang={lang} projects={projects.filter((p) => p.data.featured)} />
       {
         projects.some((p) => !p.data.featured) && (
           <>
-            <h3 class="mt-14 text-2xl">Project lainnya</h3>
-            <ProjectList projects={projects.filter((p) => !p.data.featured)} />
+            <h3 class="mt-14 text-2xl">{t.project.others}</h3>
+            <ProjectList lang={lang} projects={projects.filter((p) => !p.data.featured)} />
           </>
         )
       }
@@ -109,21 +112,21 @@ const jobs = (await getCollection('experience'))
     <section id="pengalaman" class="wrap py-12 sm:py-16">
       <SectionHeader
         icon={BriefcaseBusiness}
-        title="Pengalaman"
-        description="Perjalanan saya sebagai programmer dan web developer, mulai dari yang terbaru."
+        title={t.experience.title}
+        description={t.experience.description}
       />
-      <Roadmap client:visible jobs={jobs} />
+      <Roadmap client:visible jobs={jobs} more={t.experience.more} less={t.experience.less} />
     </section>
 
     <section id="pendidikan" class="wrap pt-12 pb-20 sm:pt-16 sm:pb-24">
       <SectionHeader
         icon={GraduationCap}
-        title={'Pendidikan\ndan sertifikasi'}
-        description="Latar belakang akademik, publikasi ilmiah, dan sertifikasi kompetensi."
+        title={t.education.title}
+        description={t.education.description}
       />
       <ul class="divide-y border-y">
         {
-          site.credentials.map((c) => {
+          t.credentials.map((c) => {
             const Icon = credentialIcons[c.icon];
             return (
               <li class="reveal grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1.5 py-5 md:grid-cols-[auto_7.5rem_1.3fr_1fr] md:gap-x-6 md:px-4">

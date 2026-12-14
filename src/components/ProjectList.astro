@@ -1,13 +1,16 @@
 ---
-import type { CollectionEntry } from 'astro:content';
 import { ArrowUpRight } from 'lucide-react';
 import TechIcon from '@/components/TechIcon';
-import { href } from '@/lib/url';
+import { useTexts, type Lang } from '@/i18n';
+import type { Project } from '@/lib/content';
+import { page } from '@/lib/url';
 
 interface Props {
-  projects: CollectionEntry<'projects'>[];
+  lang: Lang;
+  projects: Project[];
 }
-const { projects } = Astro.props;
+const { lang, projects } = Astro.props;
+const t = useTexts(lang);
 ---
 
 <ul class="mt-5 divide-y border-y">
@@ -15,16 +18,16 @@ const { projects } = Astro.props;
     projects.map(({ id, data }) => (
       <li class="reveal group relative grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-3 py-5 transition-colors hover:bg-card md:grid-cols-[1.1fr_1.4fr_auto_auto] md:px-4">
         <h4 class="text-lg">
-          <a href={href(`projects/${id}/`)} class="after:absolute after:inset-0">
+          <a href={page(lang, `projects/${id}/`)} class="after:absolute after:inset-0">
             {data.title}
           </a>
         </h4>
         <p class="text-muted-foreground max-md:col-span-2 max-md:row-start-2">{data.summary}</p>
-        <ul class="flex w-52 justify-end gap-2.5 max-md:hidden" aria-label="Teknologi">
-          {data.tech.map((t) => (
-            <li title={t}>
-              <TechIcon name={t} className="size-5" />
-              <span class="sr-only">{t}</span>
+        <ul class="flex w-52 justify-end gap-2.5 max-md:hidden" aria-label={t.tech}>
+          {data.tech.map((name) => (
+            <li title={name}>
+              <TechIcon name={name} className="size-5" />
+              <span class="sr-only">{name}</span>
             </li>
           ))}
         </ul>

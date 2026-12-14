@@ -21,7 +21,7 @@ interface Road {
 }
 
 /** Lebih dari 4 poin: tampil 3 dulu, supaya tinggi kartu mirip dan sisi seberangnya tidak kosong panjang. */
-function Points({ html }: { html: string }) {
+function Points({ html, more, less }: { html: string; more: string; less: string }) {
   const points = html.match(/<li>[\s\S]*?<\/li>/g) ?? [];
   const shown = points.length > 4 ? 3 : points.length;
   const list = (items: string[]) => (
@@ -33,8 +33,8 @@ function Points({ html }: { html: string }) {
       {shown < points.length && (
         <details className="group mt-3">
           <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded font-medium underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
-            <span className="group-open:hidden">Lihat {points.length - shown} poin lainnya</span>
-            <span className="hidden group-open:inline">Sembunyikan</span>
+            <span className="group-open:hidden">{more.replace('{n}', String(points.length - shown))}</span>
+            <span className="hidden group-open:inline">{less}</span>
             <ChevronDown className="size-4.5 transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>
           <div className="mt-3">{list(points.slice(shown))}</div>
@@ -44,7 +44,7 @@ function Points({ html }: { html: string }) {
   );
 }
 
-export default function Roadmap({ jobs }: { jobs: Job[] }) {
+export default function Roadmap({ jobs, more, less }: { jobs: Job[]; more: string; less: string }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const fillRef = useRef<SVGPathElement>(null);
@@ -125,7 +125,7 @@ export default function Roadmap({ jobs }: { jobs: Job[] }) {
                 <p className="inline-block rounded-full border px-3 py-1 text-sm font-medium">{job.period}</p>
                 <h3 className="mt-4 text-xl md:text-2xl">{job.company}</h3>
                 <p className="mt-1.5 font-medium md:text-lg">{job.role}</p>
-                <Points html={job.html} />
+                <Points html={job.html} more={more} less={less} />
               </NeonCard>
             </div>
           </li>

@@ -1,17 +1,20 @@
 ---
 // Idenya dari Aceternity "Sticky Scroll Reveal": teks berjalan di kiri, gambar diam di kanan dan berganti.
 // Di bawah ukuran lg, gambarnya tampil biasa di atas tiap project.
-import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import { ArrowUpRight } from 'lucide-react';
 import TechBadge from '@/components/TechBadge';
 import TechCover from '@/components/TechCover';
-import { href } from '@/lib/url';
+import { useTexts, type Lang } from '@/i18n';
+import type { Project } from '@/lib/content';
+import { page } from '@/lib/url';
 
 interface Props {
-  projects: CollectionEntry<'projects'>[];
+  lang: Lang;
+  projects: Project[];
 }
-const { projects } = Astro.props;
+const { lang, projects } = Astro.props;
+const t = useTexts(lang);
 ---
 
 <project-scroll class="block lg:grid lg:grid-cols-[1fr_1.45fr] lg:gap-14">
@@ -23,7 +26,7 @@ const { projects } = Astro.props;
           data-active={i === 0 ? '' : undefined}
           class="group flex flex-col transition-opacity duration-500 lg:min-h-[max(26rem,56svh)] lg:last:min-h-96 lg:opacity-35 lg:focus-within:opacity-100 lg:data-active:opacity-100"
         >
-          <a href={href(`projects/${id}/`)} tabindex="-1" aria-hidden="true" class="mb-5 lg:hidden">
+          <a href={page(lang, `projects/${id}/`)} tabindex="-1" aria-hidden="true" class="mb-5 lg:hidden">
             {data.cover ? (
               <Image
                 src={data.cover}
@@ -37,18 +40,18 @@ const { projects } = Astro.props;
             )}
           </a>
           <h3 class="text-2xl">
-            <a href={href(`projects/${id}/`)}>{data.title}</a>
+            <a href={page(lang, `projects/${id}/`)}>{data.title}</a>
           </h3>
           <p class="mt-3 leading-relaxed text-muted-foreground sm:mt-3.5 sm:text-lg">{data.summary}</p>
-          <ul class="mt-4 flex flex-wrap gap-2 sm:mt-5" aria-label="Teknologi">
-            {data.tech.map((t) => <li><TechBadge name={t} /></li>)}
+          <ul class="mt-4 flex flex-wrap gap-2 sm:mt-5" aria-label={t.tech}>
+            {data.tech.map((name) => <li><TechBadge name={name} /></li>)}
           </ul>
           <a
-            href={href(`projects/${id}/`)}
-            aria-label={`Lihat detail ${data.title}`}
+            href={page(lang, `projects/${id}/`)}
+            aria-label={`${t.project.detail}: ${data.title}`}
             class="group/link mt-5 inline-flex sm:mt-6 items-center gap-1.5 self-start font-medium underline-offset-4 hover:underline"
           >
-            Lihat detail
+            {t.project.detail}
             <ArrowUpRight
               className="size-4.5 transition-transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
               aria-hidden="true"
@@ -66,7 +69,7 @@ const { projects } = Astro.props;
       {
         projects.map(({ id, data }, i) => (
           <a
-            href={href(`projects/${id}/`)}
+            href={page(lang, `projects/${id}/`)}
             tabindex="-1"
             data-shot
             data-active={i === 0 ? '' : undefined}

@@ -3,33 +3,44 @@ import '@/styles/global.css';
 import { ArrowUp, ArrowUpRight, MessagesSquare } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import SectionHeader from '@/components/SectionHeader.astro';
-import { href } from '@/lib/url';
+import { useTexts, type Lang } from '@/i18n';
+import { href, page } from '@/lib/url';
 import { site } from '@/site';
 
 interface Props {
+  lang?: Lang;
+  /** Alamat halaman ini tanpa awalan bahasa, misalnya "projects/codify/". */
+  path?: string;
   title?: string;
   description?: string;
   image?: string;
 }
-const { title, description = site.intro, image } = Astro.props;
+const { lang = 'id', path = '', title, image } = Astro.props;
+const t = useTexts(lang);
+const { description = t.intro } = Astro.props;
+const other: Lang = lang === 'id' ? 'en' : 'id';
+const absolute = (l: Lang) => new URL(page(l, path), Astro.site);
 const nav = [
   // Urutannya harus sama dengan urutan bagian di halaman utama.
-  { label: 'Project', href: href('#project') },
-  { label: 'Pengalaman', href: href('#pengalaman') },
-  { label: 'Pendidikan', href: href('#pendidikan') },
-  { label: 'Kontak', href: '#kontak' },
+  { label: t.nav.project, href: page(lang, '#project') },
+  { label: t.nav.experience, href: page(lang, '#pengalaman') },
+  { label: t.nav.education, href: page(lang, '#pendidikan') },
+  { label: t.nav.contact, href: '#kontak' },
 ];
-const current = Astro.url.pathname.includes('/projects/') ? href('#project') : undefined;
+const current = Astro.url.pathname.includes('/projects/') ? page(lang, '#project') : undefined;
 const pageTitle = title ? `${title} | ${site.name}` : `${site.name}, ${site.role}`;
 ---
 
 <!doctype html>
-<html lang="id">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href={href('favicon.svg')} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="alternate" hreflang="id" href={absolute('id')} />
+    <link rel="alternate" hreflang="en" href={absolute('en')} />
+    <link rel="alternate" hreflang="x-default" href={absolute('id')} />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={pageTitle} />
@@ -51,9 +62,9 @@ const pageTitle = title ? `${title} | ${site.name}` : `${site.name}, ${site.role
     {/* Di HP navbar selebar layar; tirai ini memudarkan isi yang lewat di belakangnya. */}
     <div class="nav-veil pointer-events-none fixed inset-x-0 top-0 z-30 h-24 bg-linear-to-b from-background from-60% to-transparent lg:hidden" aria-hidden="true"></div>
     <div
-      class="pointer-events-none sticky top-4 z-40 mt-4 flex justify-center px-2 [--nav-font:13px] [--nav-x:6px] sm:[--nav-font:15px] sm:[--nav-x:18px]"
+      class="pointer-events-none sticky top-4 z-40 mt-4 flex justify-center px-1 [--nav-font:12px] [--nav-gap:5px] [--nav-h:38px] [--nav-x:4px] min-[390px]:px-2 min-[390px]:[--nav-font:13px] min-[390px]:[--nav-x:5px] sm:[--nav-font:15px] sm:[--nav-gap:8px] sm:[--nav-h:44px] sm:[--nav-x:18px]"
     >
-      <Navbar client:load items={nav} current={current} />
+      <Navbar client:load items={nav} current={current} label={t.nav.main} themeLabel={t.nav.theme} language={{ label: t.switchTo.label, ariaLabel: t.switchTo.aria, href: page(other, path) }} />
     </div>
     <slot />
     <footer id="kontak" class="relative isolate mt-auto overflow-hidden">
@@ -65,9 +76,9 @@ const pageTitle = title ? `${title} | ${site.name}` : `${site.name}, ${site.role
       </div>
       <div class="wrap pt-16 pb-8 sm:pt-24">
         <SectionHeader
-          title="Mari ngobrol"
+          title={t.contact.title}
           icon={MessagesSquare}
-          description="Ada project, lowongan, atau sekadar pertanyaan? Kirim email saja."
+          description={t.contact.description}
         />
         <a
           href={`mailto:${site.email}`}
@@ -92,7 +103,7 @@ const pageTitle = title ? `${title} | ${site.name}` : `${site.name}, ${site.role
             }
             <li>
               <a href="#" class="inline-flex items-center gap-1.5 py-2 transition-colors hover:text-foreground">
-                Ke atas <ArrowUp className="size-4" aria-hidden="true" />
+                {t.contact.top} <ArrowUp className="size-4" aria-hidden="true" />
               </a>
             </li>
           </ul>

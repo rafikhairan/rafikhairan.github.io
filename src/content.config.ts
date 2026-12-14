@@ -29,4 +29,20 @@ const experience = defineCollection({
   }),
 });
 
-export const collections = { projects, experience };
+// Terjemahan Inggris: hanya teksnya. Gambar, teknologi, dan tanggal tetap diambil dari file bahasa Indonesia.
+const projectsEn = defineCollection({
+  loader: glob({ pattern: '*/en.md', base: './src/content/projects', generateId: ({ entry }) => entry.split('/')[0] }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    coverAlt: z.string().default(''),
+    galleryAlt: z.array(z.string()).default([]), // urutannya sama dengan gallery di index.md
+  }),
+});
+
+const experienceEn = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/experience/en' }),
+  schema: z.object({ role: z.string(), company: z.string() }),
+});
+
+export const collections = { projects, experience, projectsEn, experienceEn };

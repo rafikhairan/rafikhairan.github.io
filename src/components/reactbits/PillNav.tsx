@@ -25,6 +25,8 @@ export interface PillNavProps {
   logo?: string | ReactNode;
   logoAlt?: string;
   logoHref?: string;
+  /** Tombol bulat di ujung kanan, kembaran tombol logo. */
+  end?: { label: string; href: string; ariaLabel?: string };
   items?: PillNavItem[];
   activeHref?: string;
   defaultActiveIndex?: number;
@@ -149,7 +151,7 @@ const ROOT_RIM =
 const LOGO =
   'relative z-[2] inline-grid h-[var(--pn-h)] w-[var(--pn-h)] flex-none place-items-center rounded-full group-data-[layout=joined]/nav:h-[var(--pn-inner)] group-data-[layout=joined]/nav:w-[var(--pn-inner)]';
 const LOGO_LINK =
-  'absolute inset-0 grid place-items-center rounded-[inherit] text-[var(--pn-strong)] no-underline outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--pn-ring)]';
+  'absolute inset-0 grid cursor-pointer place-items-center rounded-[inherit] text-[var(--pn-strong)] no-underline outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--pn-ring)]';
 const MARK =
   'grid h-[var(--pn-mark)] w-[var(--pn-mark)] place-items-center [&_img]:block [&_img]:h-full [&_img]:w-full [&_img]:object-contain [&_svg]:block [&_svg]:h-full [&_svg]:w-full';
 const BAR =
@@ -225,6 +227,7 @@ const PillNav = ({
   logo,
   logoAlt = 'Logo',
   logoHref = '#',
+  end,
   items = DEFAULT_ITEMS,
   activeHref,
   defaultActiveIndex = 0,
@@ -259,6 +262,7 @@ const PillNav = ({
   const inkRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLSpanElement>(null);
   const logoRef = useRef<HTMLSpanElement>(null);
+  const endRef = useRef<HTMLSpanElement>(null);
   const markRef = useRef<HTMLSpanElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -632,7 +636,7 @@ const PillNav = ({
       const inner = readVar(root, '--pn-inner');
       const need = joined
         ? pad * 2 + (hasLogo ? inner + 2 : 0) + listWidth
-        : (hasLogo ? height + gap : 0) + listWidth + pad * 2;
+        : (hasLogo ? height + gap : 0) + (end ? height + gap : 0) + listWidth + pad * 2;
       const next = need > available + 0.5;
       if (introRef.current && next !== collapsed) pendingRef.current = next;
       setCollapsed(next);
@@ -642,7 +646,7 @@ const PillNav = ({
     if (root.parentElement) observer.observe(root.parentElement);
     observer.observe(measureEl);
     return () => observer.disconnect();
-  }, [collapse, collapsed, joined, hasLogo, size]);
+  }, [collapse, collapsed, joined, hasLogo, !end, size]);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -672,6 +676,7 @@ const PillNav = ({
       );
     };
     pop(logoRef.current, 0);
+    pop(endRef.current, 240);
     if (collapsed) {
       pop(toggleRef.current, 120);
       return;
@@ -902,6 +907,15 @@ const PillNav = ({
           </span>
           {!joined && <span className={RIM} />}
         </button>
+      )}
+
+      {end && (
+        <span ref={endRef} className={[LOGO, SURFACE].join(' ')}>
+          <LinkComponent href={end.href} className={LOGO_LINK} aria-label={end.ariaLabel}>
+            <span className="text-[13px] font-semibold">{end.label}</span>
+          </LinkComponent>
+          <span className={RIM} />
+        </span>
       )}
 
       {collapsed && panelShown && (
