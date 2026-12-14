@@ -1,6 +1,6 @@
 ---
 role: Programmer
-company: PT Dunia Maya Communica
+company: PT Dunia Maya Comunica
 start: 2024-09-01
 ---
 

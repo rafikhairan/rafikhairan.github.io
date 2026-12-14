@@ -17,7 +17,7 @@ gallery:
     alt: Jadwal survei per gardu
 ---
 
-Aplikasi internal PT Dunia Maya Communica untuk memeriksa data yang dikumpulkan surveyor di lapangan. Data yang sudah diperiksa menjadi database hasil survei.
+Aplikasi internal PT Dunia Maya Comunica untuk memeriksa data yang dikumpulkan surveyor di lapangan. Data yang sudah diperiksa menjadi database hasil survei.
 
 ## Yang saya kerjakan
 

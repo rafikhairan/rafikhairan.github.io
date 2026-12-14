@@ -17,7 +17,7 @@ gallery:
     alt: Daftar lembur yang menunggu persetujuan
 ---
 
-Sistem HR yang dibuat untuk kebutuhan internal PT Dunia Maya Communica.
+Sistem HR yang dibuat untuk kebutuhan internal PT Dunia Maya Comunica.
 
 ## Yang saya kerjakan
 
