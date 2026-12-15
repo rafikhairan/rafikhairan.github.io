@@ -46,7 +46,7 @@ const jobs = (await getJobs(lang)).map(({ data, rendered }) => ({
         <div class="enter mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 [--wait:90ms]">
           <p class="text-xl font-medium sm:text-2xl">{site.role}</p>
           <span class="h-5 w-px bg-input max-sm:hidden" aria-hidden="true"></span>
-          <ul class="-ml-2.5 flex sm:ml-0">
+          <ul class="-ml-2.5 flex max-sm:w-full sm:ml-0">
             {
               site.links.map((l) => (
                 <li>
