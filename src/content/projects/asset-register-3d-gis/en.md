@@ -1,7 +1,7 @@
 ---
 title: Asset Register & 3D GIS Mapping
 summary: "KCIC's asset management system with interactive 2D and 3D maps."
-coverAlt: 3D map with a building model of Tegalluar Station and the surrounding railway
+coverAlt: 3D map with a model of the elevated railway crossing a river in Bekasi
 galleryAlt:
   - 2D map with asset points, cable routes, and land parcels
   - Asset dashboard with the number of assets per class and per status
@@ -20,4 +20,4 @@ I developed the front end and back end with another programmer. Key features inc
 - 2D and 3D maps for viewing assets by location
 - Data import and export
 
-The data shown in the images on this page is sample data, except the 3D map, which shows a model of Tegalluar Station.
+The data shown in the images on this page is sample data, except the 3D map, which shows a model of the elevated railway in Bekasi.

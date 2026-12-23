@@ -4,7 +4,7 @@ summary: "Sistem pengelolaan aset KCIC dengan peta interaktif 2D dan 3D."
 order: 9
 featured: true
 cover: ./cover.jpg
-coverAlt: Peta 3D dengan model bangunan Stasiun Tegalluar dan jalur kereta di sekitarnya
+coverAlt: Peta 3D dengan model jalur kereta layang yang melintasi sungai di Bekasi
 tech: [React, TypeScript, Go, PostgreSQL, Redis, ArcGIS]
 gallery:
   - image: ./map-2d.png
@@ -28,4 +28,4 @@ Saya mengembangkan frontend dan backend bersama programmer lain. Fitur utamanya 
 - Peta 2D dan 3D untuk melihat aset berdasarkan lokasi
 - Impor dan ekspor data
 
-Data pada gambar di halaman ini adalah data contoh, kecuali peta 3D yang menampilkan model Stasiun Tegalluar.
+Data pada gambar di halaman ini adalah data contoh, kecuali peta 3D yang menampilkan model jalur layang di Bekasi.
