@@ -1,5 +1,6 @@
 import { useEffect, useState, type ComponentProps, type CSSProperties } from 'react';
 import { Moon, Sun } from 'lucide-react';
+import MobileNav from '@/components/MobileNav';
 import PillNav from '@/components/reactbits/PillNav';
 import { useDark } from '@/lib/useDark';
 
@@ -24,13 +25,16 @@ interface Props {
   items: { label: string; href: string; ariaLabel?: string }[];
   /** Menu yang aktif di halaman selain halaman utama. */
   current?: string;
+  /** Nama untuk puncak halaman utama, tampil di navbar HP. Kosong di halaman lain. */
+  home?: string;
   label: string;
   themeLabel: string;
+  menuLabel: { open: string; close: string };
   /** Tombol ganti bahasa di ujung kanan. */
   language: { label: string; href: string; ariaLabel: string };
 }
 
-export default function Navbar({ items, current = '', label, themeLabel, language }: Props) {
+export default function Navbar({ items, current = '', home = '', label, themeLabel, menuLabel, language }: Props) {
   const dark = useDark();
   const [active, setActive] = useState(current);
 
@@ -54,37 +58,46 @@ export default function Navbar({ items, current = '', label, themeLabel, languag
   }, [items, current]);
 
   return (
-    // Pill Nav mengukur lebar elemen induknya; <astro-island> tidak punya lebar, jadi perlu div ini.
-    <div className="flex w-full justify-center">
-      <PillNav
-        logo={dark ? <Sun /> : <Moon />}
-        logoAlt={themeLabel}
-        logoHref={THEME}
-        linkComponent={NavLink}
+    <>
+      <MobileNav
         items={items}
-        end={language}
-        activeHref={active}
-        theme={dark ? 'dark' : 'light'}
-        highlightColor={dark ? '#ededed' : '#1d1d1f'}
-        ariaLabel={label}
-        className="pointer-events-auto"
-        style={
-          {
-            // Lebih rapat di HP supaya semua menu muat tanpa tombol menu.
-            '--pn-x': 'var(--nav-x)',
-            '--pn-font': 'var(--nav-font)',
-            '--pn-mark': '18px',
-            '--pn-h': 'var(--nav-h)',
-            '--pn-inner': 'calc(var(--nav-h) - 8px)',
-            '--pn-gap': 'var(--nav-gap)',
-            // Abu-abu netral; bawaannya agak ungu.
-            ...(dark && {
-              '--pn-surface': 'rgb(20 20 20 / 0.7)',
-              '--pn-tile': 'linear-gradient(180deg, #2a2a2a, #1b1b1b)',
-            }),
-          } as CSSProperties
-        }
+        active={active}
+        title={items.find((item) => item.href === active)?.label ?? home}
+        label={label}
+        themeLabel={themeLabel}
+        menuLabel={menuLabel}
+        language={language}
+        onToggleTheme={toggleTheme}
       />
-    </div>
+      {/* Pill Nav mengukur lebar elemen induknya; <astro-island> tidak punya lebar, jadi perlu div ini. */}
+      <div className="flex w-full justify-center max-sm:hidden">
+        <PillNav
+          logo={dark ? <Sun /> : <Moon />}
+          logoAlt={themeLabel}
+          logoHref={THEME}
+          linkComponent={NavLink}
+          items={items}
+          end={language}
+          activeHref={active}
+          theme={dark ? 'dark' : 'light'}
+          highlightColor={dark ? '#ededed' : '#1d1d1f'}
+          ariaLabel={label}
+          collapse="never"
+          className="pointer-events-auto"
+          style={
+            {
+              '--pn-x': '18px',
+              '--pn-font': '15px',
+              '--pn-mark': '18px',
+              // Abu-abu netral; bawaannya agak ungu.
+              ...(dark && {
+                '--pn-surface': 'rgb(20 20 20 / 0.7)',
+                '--pn-tile': 'linear-gradient(180deg, #2a2a2a, #1b1b1b)',
+              }),
+            } as CSSProperties
+          }
+        />
+      </div>
+    </>
   );
 }

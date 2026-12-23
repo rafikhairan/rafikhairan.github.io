@@ -28,6 +28,7 @@ const nav = [
   { label: t.nav.contact, href: '#kontak' },
 ];
 const current = Astro.url.pathname.includes('/projects/') ? page(lang, '#project') : undefined;
+const home = Astro.url.pathname === page(lang) ? t.nav.home : undefined;
 const pageTitle = title ? `${title} | ${site.name}` : `${site.name}, ${site.role}`;
 ---
 
@@ -62,9 +63,9 @@ const pageTitle = title ? `${title} | ${site.name}` : `${site.name}, ${site.role
     {/* Di HP navbar selebar layar; tirai ini memudarkan isi yang lewat di belakangnya. */}
     <div class="nav-veil pointer-events-none fixed inset-x-0 top-0 z-30 h-24 bg-linear-to-b from-background from-60% to-transparent lg:hidden" aria-hidden="true"></div>
     <div
-      class="pointer-events-none sticky top-4 z-40 mt-4 flex justify-center px-1 [--nav-font:12px] [--nav-gap:5px] [--nav-h:38px] [--nav-x:4px] min-[390px]:px-2 min-[390px]:[--nav-font:13px] min-[390px]:[--nav-x:5px] sm:[--nav-font:15px] sm:[--nav-gap:8px] sm:[--nav-h:44px] sm:[--nav-x:18px]"
+      class="pointer-events-none sticky top-4 z-40 mt-4 flex justify-center px-5 sm:px-2"
     >
-      <Navbar client:load items={nav} current={current} label={t.nav.main} themeLabel={t.nav.theme} language={{ label: t.switchTo.label, ariaLabel: t.switchTo.aria, href: page(other, path) }} />
+      <Navbar client:load items={nav} current={current} home={home} label={t.nav.main} themeLabel={t.nav.theme} menuLabel={t.nav.menu} language={{ label: t.switchTo.label, ariaLabel: t.switchTo.aria, href: page(other, path) }} />
     </div>
     <slot />
     <footer id="kontak" class="relative isolate mt-auto overflow-hidden">

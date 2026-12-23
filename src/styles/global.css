@@ -140,6 +140,101 @@
       }
     }
   }
+  /* Menu HP (MobileNav.tsx): dua lapis warna lalu panelnya masuk dari kanan, disusul tiap menu. */
+  .staggered {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    overflow: hidden;
+    background: none;
+    color: var(--foreground);
+    pointer-events: auto;
+    transition:
+      display 0.4s allow-discrete,
+      overlay 0.4s allow-discrete;
+    &::backdrop {
+      background: none;
+    }
+  }
+  .staggered-layer {
+    position: absolute;
+    inset: 0;
+    translate: 100% 0;
+    transition: translate 0.35s cubic-bezier(0.5, 0, 0.75, 0);
+  }
+  .staggered-panel {
+    @apply flex flex-col overflow-y-auto overscroll-contain bg-background px-5 pt-24 pb-6;
+  }
+  .staggered-item {
+    transform-origin: 0 50%;
+    translate: 0 140%;
+    rotate: 8deg;
+  }
+  .staggered-links {
+    opacity: 0;
+  }
+  .staggered[open] {
+    & .staggered-layer {
+      translate: 0 0;
+      transition: translate 0.55s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    & .staggered-layer:nth-child(2) { transition-delay: 0.07s; }
+    & .staggered-layer:nth-child(3) { transition-delay: 0.14s; }
+    & .staggered-item {
+      translate: 0 0;
+      rotate: 0deg;
+      transition:
+        translate 0.7s cubic-bezier(0.25, 1, 0.5, 1),
+        rotate 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+      transition-delay: 0.22s;
+    }
+    & li:nth-child(2) > .staggered-item { transition-delay: 0.28s; }
+    & li:nth-child(3) > .staggered-item { transition-delay: 0.34s; }
+    & li:nth-child(4) > .staggered-item { transition-delay: 0.4s; }
+    & .staggered-links {
+      opacity: 1;
+      transition: opacity 0.4s 0.5s;
+    }
+    @starting-style {
+      & .staggered-layer { translate: 100% 0; }
+      & .staggered-item { translate: 0 140%; rotate: 8deg; }
+      & .staggered-links { opacity: 0; }
+    }
+  }
+  :root:has(.staggered[open]) {
+    overflow: hidden;
+  }
+  /* Dua garis menu yang berubah jadi silang saat menunya terbuka */
+  .menu-lines {
+    @apply relative block h-2.5 w-4;
+    & > * {
+      @apply absolute left-0 top-0.5 h-0.5 w-full rounded-full bg-current;
+      transition: translate 0.4s, rotate 0.4s;
+    }
+    & > :last-child { @apply top-2; }
+  }
+  .staggered[open] .menu-lines {
+    & > :first-child { translate: 0 3px; rotate: 45deg; }
+    & > :last-child { translate: 0 -3px; rotate: -45deg; }
+    @starting-style {
+      & > :first-child, & > :last-child { translate: 0 0; rotate: 0deg; }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .section-name {
+      animation: section-name 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .staggered,
+    .staggered *,
+    .staggered[open] * {
+      transition: none !important;
+    }
+  }
   /* Garis kisi tipis di hero, memudar ke tepi */
   .grid-lines {
     background-image:
@@ -200,6 +295,12 @@
   /* Di layar besar tombolnya menutupi gambar; cukup klik di mana saja atau Esc. */
   @media (min-width: 48rem) {
     opacity: 0;
+  }
+}
+@keyframes section-name {
+  from {
+    opacity: 0;
+    transform: translateY(70%);
   }
 }
 @keyframes veil {
