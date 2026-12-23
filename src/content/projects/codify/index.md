@@ -17,10 +17,10 @@ gallery:
     alt: Soal pilihan ganda dengan batas waktu
 ---
 
-Codify adalah project dari dosen Program Studi Sistem Informasi, Telkom University. Website ini membantu pemula mempelajari dasar-dasar pemrograman melalui materi yang terstruktur dan adaptif.
+Codify adalah project dari dosen Program Studi Sistem Informasi, Universitas Telkom. Website ini membantu pemula mempelajari dasar-dasar pemrograman melalui materi yang terstruktur dan adaptif.
 
 Codify juga dibahas dalam paper "Codify: A Programming Learning Tool Prototyping Using Design Thinking Method" di konferensi IEEE CICN 2024. Saya tercatat sebagai salah satu kontributornya.
 
 ## Yang saya kerjakan
 
-Saya bertugas sebagai programmer bersama tim, dengan fokus pada front-end: membuat halaman, menyusun tampilan, dan menghubungkannya dengan fitur pembelajaran.
+Saya menjadi salah satu programmer dalam tim, dengan fokus pada frontend: membuat halaman, menyusun tampilan, dan menghubungkannya dengan fitur pembelajaran.

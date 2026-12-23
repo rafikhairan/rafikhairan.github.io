@@ -13,10 +13,11 @@ Sistara helps retail and wholesale stores record purchases, sales, and receivabl
 
 ## What I did
 
-I built Sistara with a friend. I wrote all of the code: the API, the store app, the admin app, and the landing page. Key features include:
+Sistara is a product I started as part of a two-person team. I handle the entire technical side, from the API and the store app to the admin app and the landing page. Key features include:
 
 - A checkout that keeps working when the internet drops, then syncs once the connection is back
 - Stock, purchasing, and stock counts
 - Special prices per customer group, credit invoices, and receivables tracking
-- Owner approval for voiding invoices, and real-time notifications
+- Invoice voiding with owner approval
+- Real-time notifications
 - Subscription payments through Midtrans

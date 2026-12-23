@@ -8,4 +8,4 @@ A website for a wedding planning service in Bali, presenting venues, decoration,
 
 ## What I did
 
-I developed this website on my own, from structuring the pages and building the interface to managing the service content and adjusting the basic features, so that the information is neat and easy for prospective clients to follow.
+I built this website on my own, from structuring the pages and building the interface to managing the service content, so the information is clear and easy for prospective clients to follow.

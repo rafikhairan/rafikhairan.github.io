@@ -18,14 +18,15 @@ gallery:
     alt: Laporan piutang pelanggan dan nota yang jatuh tempo
 ---
 
-Sistara membantu toko eceran dan grosir mencatat pembelian, penjualan, dan piutang dalam satu aplikasi. Stok otomatis berubah di setiap transaksi.
+Sistara membantu toko eceran dan grosir mencatat pembelian, penjualan, dan piutang dalam satu aplikasi. Stok diperbarui otomatis setiap kali ada transaksi.
 
 ## Yang saya kerjakan
 
-Sistara saya bangun bersama seorang teman. Saya yang mengembangkan seluruh kodenya: API, aplikasi toko, aplikasi pengelola, dan landing page. Fitur utamanya meliputi:
+Sistara adalah produk yang saya rintis dalam tim kecil berisi dua orang. Saya memegang seluruh sisi teknisnya, mulai dari API, aplikasi toko, aplikasi pengelola, sampai landing page. Fitur utamanya meliputi:
 
 - Kasir yang tetap bisa dipakai saat internet terputus, lalu menyinkronkan data setelah tersambung lagi
 - Stok, pembelian, dan stok opname
 - Harga khusus per kelompok pelanggan, nota tempo, dan pemantauan piutang
-- Persetujuan pemilik untuk pembatalan nota dan notifikasi realtime
+- Pembatalan nota dengan persetujuan pemilik
+- Notifikasi realtime
 - Pembayaran langganan melalui Midtrans

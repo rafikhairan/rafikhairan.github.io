@@ -12,4 +12,4 @@ Website layanan perencanaan pernikahan di Bali yang menampilkan informasi venue,
 
 ## Yang saya kerjakan
 
-Saya mengembangkan website ini secara mandiri, mulai dari penyusunan struktur halaman, implementasi tampilan, pengelolaan konten layanan, hingga penyesuaian fungsi dasar website agar informasi tampil rapi dan mudah dipahami calon klien.
+Saya mengembangkan website ini sendiri, mulai dari menyusun struktur halaman dan membangun tampilan sampai mengelola konten layanan, supaya informasinya rapi dan mudah dipahami calon klien.

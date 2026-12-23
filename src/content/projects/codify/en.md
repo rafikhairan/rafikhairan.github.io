@@ -15,4 +15,4 @@ Codify is also covered in the paper "Codify: A Programming Learning Tool Prototy
 
 ## What I did
 
-I worked as a programmer in a team, focusing on the front end: building pages, laying out the interface, and connecting it to the learning features.
+I was one of the programmers on the team, focusing on the front end: building pages, laying out the interface, and connecting it to the learning features.
