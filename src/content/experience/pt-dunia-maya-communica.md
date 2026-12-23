@@ -2,6 +2,7 @@
 role: Programmer
 company: PT Dunia Maya Comunica
 start: 2024-09-01
+projects: [document-management-system, asset-register-3d-gis, validasi-survei-kelistrikan, internal-hr-management]
 ---
 
 - Mengembangkan sistem manajemen dokumen untuk KCIC (Kereta Cepat Indonesia China) yang mengelola lebih dari 10.000 dokumen dan dipakai lebih dari 100 pengguna, dengan fitur pencarian isi dokumen, hak akses berbasis role, dan impor data massal (NestJS, React, PostgreSQL, Elasticsearch).

@@ -3,16 +3,16 @@ import { Award, BookOpenText, BriefcaseBusiness, CodeXml, GraduationCap, Univers
 import Base from '@/layouts/Base.astro';
 import GradientText from '@/components/reactbits/GradientText';
 import DownloadButton from '@/components/DownloadButton';
+import Experience from '@/components/Experience.astro';
 import HeroRays from '@/components/HeroRays';
 import IdLanyard from '@/components/IdLanyard';
 import SectionHeader from '@/components/SectionHeader.astro';
 import SocialIcon from '@/components/SocialIcon';
 import ProjectList from '@/components/ProjectList.astro';
 import ProjectScroll from '@/components/ProjectScroll.astro';
-import Roadmap from '@/components/Roadmap';
 import TechStack from '@/components/TechStack';
 import { langPaths, useTexts, type Lang } from '@/i18n';
-import { getJobs, getProjects } from '@/lib/content';
+import { getProjects } from '@/lib/content';
 import { href } from '@/lib/url';
 import { site } from '@/site';
 
@@ -23,14 +23,6 @@ const t = useTexts(lang);
 const projects = await getProjects(lang);
 
 const credentialIcons = { award: Award, paper: BookOpenText, degree: University };
-const month = (d: Date) =>
-  d.toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
-const jobs = (await getJobs(lang)).map(({ data, rendered }) => ({
-  role: data.role,
-  company: data.company,
-  period: `${month(data.start)} – ${data.end ? month(data.end) : t.experience.present}`,
-  html: rendered?.html ?? '',
-}));
 ---
 
 <Base lang={lang}>
@@ -115,7 +107,7 @@ const jobs = (await getJobs(lang)).map(({ data, rendered }) => ({
         title={t.experience.title}
         description={t.experience.description}
       />
-      <Roadmap client:visible jobs={jobs} more={t.experience.more} less={t.experience.less} />
+      <Experience lang={lang} />
     </section>
 
     <section id="pendidikan" class="wrap pt-12 pb-20 sm:pt-16 sm:pb-24">

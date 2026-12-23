@@ -26,11 +26,22 @@ export type Project = Awaited<ReturnType<typeof getProjects>>[number];
 
 export async function getJobs(lang: Lang) {
   const jobs = (await getCollection('experience')).sort((a, b) => +b.data.start - +a.data.start);
+  const titles = new Map((await getProjects(lang)).map((p) => [p.id, p.data.title]));
   return Promise.all(
     jobs.map(async (job) => {
-      if (lang === 'id') return job;
-      const en = (await getEntry('experienceEn', job.id)) ?? missing(`experience/en/${job.id}.md`);
-      return { ...job, data: { ...job.data, ...en.data }, rendered: en.rendered };
+      const en = lang === 'en' ? ((await getEntry('experienceEn', job.id)) ?? missing(`experience/en/${job.id}.md`)) : undefined;
+      const html = (en ?? job).rendered?.html ?? '';
+      const points = [...html.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+      const ids = job.data.projects;
+      if (ids.length !== 1 && ids.length !== points.length) {
+        throw new Error(`experience/${job.id}.md (${lang}): isi satu project, atau satu project untuk tiap poin`);
+      }
+      const projects = ids.map(({ id }, i) => {
+        const title = titles.get(id);
+        if (!title) throw new Error(`experience/${job.id}.md: project "${id}" tidak ada`);
+        return { id, title, points: ids.length === 1 ? points : [points[i]] };
+      });
+      return { data: { ...job.data, ...en?.data }, projects };
     }),
   );
 }

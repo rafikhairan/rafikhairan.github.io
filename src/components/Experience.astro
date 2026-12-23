@@ -1,0 +1,213 @@
+---
+// Perjalanan karier bergaya git graph: garis utama di kiri, tiap pekerjaan bercabang, tiap project satu titik di cabangnya.
+import { ArrowUpRight } from 'lucide-react';
+import { useTexts, type Lang } from '@/i18n';
+import { getJobs } from '@/lib/content';
+import { neon } from '@/lib/neon';
+import { page } from '@/lib/url';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTexts(lang);
+const month = (d: Date) =>
+  d.toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const jobs = await getJobs(lang);
+// Terbaru hijau, makin lama makin biru.
+const color = (i: number) => neon[Math.max(0, neon.length - 1 - i)];
+---
+
+<ol class="journey">
+  {
+    jobs.map(({ data, projects }, i) => (
+      <li class="journey-job" style={`--job: ${color(i)}; --next: ${color(i + 1)}`}>
+        {/* Digambar dua kali: garis redup, lalu garis berwarna yang terbuka mengikuti scroll. */}
+        {['', 'journey-lit'].map((lit) => (
+          <div class:list={['journey-graph', lit]} aria-hidden="true">
+            <span class="journey-main" />
+            <svg class="journey-out" viewBox="0 0 40 40" preserveAspectRatio="none"><path d="M0 0C0 22 40 18 40 40" /></svg>
+            <span class="journey-lane" />
+            <svg class="journey-in" viewBox="0 0 40 40" preserveAspectRatio="none"><path d="M40 0C40 22 0 18 0 40" /></svg>
+          </div>
+        ))}
+        <span class:list={['journey-dot journey-node', !data.end && 'journey-now']} aria-hidden="true" />
+
+        <p class="text-muted-foreground max-md:mb-1 md:absolute md:top-1 md:left-0 lg:text-lg lg:leading-7">
+          {month(data.start)} – {data.end ? month(data.end) : t.experience.present}
+        </p>
+        <h3 class="text-xl leading-8 sm:text-3xl sm:leading-9">{data.company}</h3>
+        <p class="mt-1 font-medium sm:text-lg">{data.role}</p>
+        <ul class="mt-7 space-y-7">
+          {projects.map(({ id, title, points }) => (
+            <li class="group relative gap-x-6 lg:grid lg:grid-cols-[19rem_1fr]">
+              <span class="journey-dot journey-project" aria-hidden="true" />
+              <h4 class="text-lg leading-7 font-semibold tracking-tight text-balance">
+                <a href={page(lang, `projects/${id}/`)} class="underline-offset-4 group-hover:underline after:absolute after:inset-0">
+                  {title}
+                  <ArrowUpRight
+                    className="ml-1 inline size-4.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground"
+                    aria-hidden="true"
+                  />
+                </a>
+              </h4>
+              <div class="space-y-1.5 leading-7 text-pretty text-muted-foreground max-lg:mt-1.5">
+                {points.map((point) => <p set:html={point} />)}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .journey {
+    --rail: 0.5rem; /* posisi garis utama */
+    --lane: 1.25rem; /* jarak cabang dari garis utama */
+    --node: 2.75rem; /* tinggi titik pekerjaan = tengah baris nama perusahaan */
+    --bend: 3.5rem; /* tinggi lengkungan cabang */
+  }
+  .journey-job {
+    --end: 0rem; /* jarak ujung cabang dari dasar, langsung menyambung ke pekerjaan berikutnya */
+    position: relative;
+    padding: 0 0 5rem calc(var(--rail) + var(--lane) + 1.25rem);
+  }
+  .journey-job:last-child {
+    --end: 0.75rem;
+    padding-bottom: 3.5rem;
+  }
+  @media (min-width: 48rem) {
+    .journey {
+      --rail: 13.5rem;
+      --lane: 2.5rem;
+      --node: 1.125rem;
+    }
+    .journey-job {
+      padding-left: calc(var(--rail) + var(--lane) + 2rem);
+    }
+  }
+
+  .journey-graph {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    --a: var(--input);
+    --b: var(--input);
+  }
+  .journey-lit {
+    --a: var(--job);
+    --b: var(--next);
+  }
+  .journey-graph > * {
+    position: absolute;
+    left: calc(var(--rail) - 1px);
+  }
+  .journey-main,
+  .journey-lane {
+    width: 2px;
+    background: linear-gradient(var(--a), var(--b));
+  }
+  .journey-main {
+    inset-block: 0;
+  }
+  .journey-job:first-child .journey-main {
+    top: var(--node);
+  }
+  .journey-job:last-child .journey-main {
+    bottom: var(--end);
+  }
+  .journey-graph > .journey-lane {
+    left: calc(var(--rail) + var(--lane) - 1.5px);
+    width: 3px;
+    background: var(--a);
+    top: calc(var(--node) + var(--bend));
+    bottom: calc(var(--end) + var(--bend));
+  }
+  .journey-graph svg {
+    left: var(--rail);
+    width: var(--lane);
+    height: var(--bend);
+    overflow: visible;
+    fill: none;
+    stroke: var(--a);
+    stroke-width: 3px;
+  }
+  .journey-graph path {
+    vector-effect: non-scaling-stroke;
+  }
+  .journey-out {
+    top: var(--node);
+  }
+  .journey-in {
+    bottom: var(--end);
+  }
+
+  .journey-dot {
+    position: absolute;
+    border-radius: 50%;
+    translate: -50% -50%;
+    background: var(--job);
+    box-shadow: 0 0 0 4px var(--background);
+  }
+  .journey-node {
+    left: var(--rail);
+    top: var(--node);
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .journey-now {
+    box-shadow:
+      0 0 0 4px var(--background),
+      0 0 0 6px var(--job);
+  }
+  .journey-project {
+    left: -1.25rem;
+    top: 0.875rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    transition: scale 0.2s;
+  }
+  .group:hover .journey-project {
+    scale: 1.4;
+  }
+  @media (min-width: 48rem) {
+    .journey-project {
+      left: -2rem;
+    }
+  }
+
+  /* Batas nyala selalu di 65% tinggi layar. Tanpa dukungan browser, semuanya langsung berwarna. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .journey-lit,
+      .journey-dot {
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view(block 65% 35%);
+        animation-range: cover 0% cover 100%;
+      }
+      .journey-lit {
+        animation-name: journey-lit;
+      }
+      .journey-dot {
+        animation-name: journey-dot;
+      }
+    }
+  }
+  @keyframes journey-lit {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes journey-dot {
+    from {
+      background: var(--input);
+    }
+  }
+</style>

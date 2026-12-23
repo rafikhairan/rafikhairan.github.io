@@ -1,4 +1,4 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
@@ -26,6 +26,7 @@ const experience = defineCollection({
     company: z.string(),
     start: z.coerce.date(),
     end: z.coerce.date().optional(), // kosongkan kalau masih bekerja di sini
+    projects: z.array(reference('projects')).min(1), // satu project untuk semua poin, atau satu per poin dengan urutan yang sama
   }),
 });
 
